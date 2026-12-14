@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../core/links.dart';
 import '../data/models.dart';
 import '../features/about/about_screen.dart';
+import '../features/about/legal_screen.dart';
 import '../features/coupons/coupons_view.dart';
 import '../features/competitions/competitions_screen.dart';
 import '../features/competitions/league_screen.dart';
@@ -11,6 +12,7 @@ import '../features/favorites/favorites_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/live/live_screen.dart';
 import '../features/match/match_screen.dart';
+import '../features/onboarding/onboarding.dart';
 import '../features/player/player_screen.dart';
 import '../features/predictions/predictions_screen.dart';
 import '../features/search/search_screen.dart';
@@ -73,6 +75,16 @@ final appRouter = GoRouter(
     GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
     GoRoute(path: '/coupons', builder: (_, _) => const CouponsScreen()),
     GoRoute(path: '/about', builder: (_, _) => const AboutScreen()),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+    GoRoute(
+      path: '/legal/:page',
+      builder: (_, state) =>
+          LegalScreen(page: state.pathParameters['page'] == 'terms' ? LegalPage.terms : LegalPage.privacy),
+    ),
+    GoRoute(
+      path: '/welcome',
+      builder: (context, _) => Onboarding(onDone: () => context.pop()),
+    ),
     GoRoute(
       path: '/video',
       builder: (_, state) {

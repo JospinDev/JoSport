@@ -3,10 +3,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/intro.dart';
 import '../../app/theme.dart';
+import '../../core/updater.dart';
 import '../../data/coupons.dart';
 import '../../data/models.dart';
 import '../../data/prediction.dart';
@@ -369,3 +371,123 @@ class RecordShareCard extends StatelessWidget {
 String recordShareText(String title, CouponStats s) =>
     'Coupons JoSport ${title.toLowerCase()} : ${s.won} gagnés sur ${s.settled}, gain simulé ${fbu(s.gain)} '
     '(${fbu(couponStake, sign: false)} par coupon)';
+
+/// The picture sent by "Partager JoSport": what the app does, and a QR code to download it.
+class PromoShareCard extends StatelessWidget {
+  const PromoShareCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget feature(IconData icon, String title, String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: AppColors.accent, size: 21),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800),
+                ),
+                Text(text, style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0E2A20), AppColors.bg, AppColors.bg],
+        ),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const LogoMark(size: 46),
+              const SizedBox(width: 10),
+              const Text(
+                'Jo',
+                style: TextStyle(color: AppColors.text, fontSize: 30, fontWeight: FontWeight.w900),
+              ),
+              ShaderMask(
+                shaderCallback: (r) => AppColors.brandGradient.createShader(r),
+                child: const Text(
+                  'Sport',
+                  style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Tout le foot au même endroit',
+            style: TextStyle(color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          feature(Icons.sports_soccer_rounded, 'Scores en direct', 'Buts, compos, stats, classements'),
+          feature(Icons.play_circle_rounded, 'Résumés vidéo', 'Les buts des matchs, dans l’app'),
+          feature(Icons.confirmation_number_rounded, 'Pronos et coupons du jour', 'Avec le bilan de la semaine'),
+          feature(Icons.notifications_active_rounded, 'Alertes et widget', 'Coups d’envoi, buts, scores finaux'),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18)),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                  child: QrImageView(data: downloadPage, size: 84, padding: EdgeInsets.zero),
+                ),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Gratuit · Android',
+                        style: TextStyle(color: AppColors.accent, fontSize: 15, fontWeight: FontWeight.w900),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Scanne le code ou ouvre le lien du message pour télécharger.',
+                        style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.35),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const promoShareText =
+    '⚽ JoSport : scores en direct, résumés vidéo, pronos et coupons du jour, gratuit et sans pub.\n'
+    '📲 Télécharge l’app : $downloadPage';

@@ -27,11 +27,6 @@ class FavoritesScreen extends ConsumerWidget {
             icon: const Icon(Icons.notifications_none_rounded),
           ),
           IconButton(onPressed: () => context.push('/search'), icon: const Icon(Icons.add_rounded)),
-          IconButton(
-            tooltip: 'À propos',
-            onPressed: () => context.push('/about'),
-            icon: const Icon(Icons.info_outline_rounded),
-          ),
           const SizedBox(width: 6),
         ],
       ),

@@ -8,6 +8,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// The GitHub repository whose releases carry JoSport's APK.
 const githubRepo = 'JospinDev/JoSport';
 
+/// The project's page (contact, issues).
+const projectPage = 'https://github.com/$githubRepo';
+
 /// Page where anyone can download the latest APK (shared by "Partager JoSport").
 const downloadPage = 'https://github.com/$githubRepo/releases/latest';
 

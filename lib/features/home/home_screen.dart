@@ -77,6 +77,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               actions: [
                 IconButton(onPressed: _pickDate, icon: const Icon(Icons.calendar_month_rounded)),
                 IconButton(onPressed: () => context.push('/search'), icon: const Icon(Icons.search_rounded)),
+                IconButton(
+                  tooltip: 'Paramètres',
+                  onPressed: () => context.push('/settings'),
+                  icon: const Icon(Icons.settings_outlined),
+                ),
                 const SizedBox(width: 6),
               ],
               bottom: PreferredSize(
