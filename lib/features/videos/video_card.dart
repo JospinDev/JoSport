@@ -5,20 +5,21 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 import 'youtube_embed.dart';
+import '../../core/i18n.dart';
 
 String timeAgo(DateTime d) {
   final diff = DateTime.now().difference(d);
-  if (diff.inMinutes < 1) return "à l'instant";
-  if (diff.inMinutes < 60) return 'il y a ${diff.inMinutes} min';
-  if (diff.inHours < 24) return 'il y a ${diff.inHours} h';
-  if (diff.inDays < 30) return 'il y a ${diff.inDays} j';
-  return 'il y a ${diff.inDays ~/ 30} mois';
+  if (diff.inMinutes < 1) return tr('à l\'instant');
+  if (diff.inMinutes < 60) return tr('il y a {0} min', [diff.inMinutes]);
+  if (diff.inHours < 24) return tr('il y a {0} h', [diff.inHours]);
+  if (diff.inDays < 30) return tr('il y a {0} j', [diff.inDays]);
+  return tr('il y a {0} mois', [diff.inDays ~/ 30]);
 }
 
 /// "il y a 3 h", or "direct programmé" for a live announced in advance (its date is the announcement).
 String videoWhen(VideoItem v, LiveStreamState? state) =>
     v.kind == VideoKind.live && (state ?? v.liveState) == LiveStreamState.upcoming
-    ? 'direct programmé'
+    ? tr('direct programmé')
     : timeAgo(v.published);
 
 class VideoCard extends StatelessWidget {
@@ -124,10 +125,10 @@ class KindBadge extends StatelessWidget {
     final state = liveState ?? video.liveState;
     final onAir = live && state == LiveStreamState.onAir;
     final (label, color) = !live
-        ? ('MATCH COMPLET', AppColors.blue)
+        ? (tr('MATCH COMPLET'), AppColors.blue)
         : switch (state) {
             LiveStreamState.onAir => ('DIRECT', AppColors.live),
-            LiveStreamState.upcoming => ('PROGRAMMÉ', scheduledColor),
+            LiveStreamState.upcoming => (tr('PROGRAMMÉ'), scheduledColor),
             LiveStreamState.replay => ('REDIFFUSION', const Color(0xFF8A2232)),
           };
     return Container(

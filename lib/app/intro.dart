@@ -31,9 +31,13 @@ class IntroOverlay extends StatefulWidget {
 class _IntroOverlayState extends State<IntroOverlay> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))
     ..forward().whenComplete(() {
+      _shown = true;
       if (mounted) setState(() => _done = true);
     });
-  bool _done = false;
+
+  /// Once per launch: not again when the app is rebuilt (language change).
+  static bool _shown = false;
+  bool _done = _shown;
 
   @override
   void dispose() {

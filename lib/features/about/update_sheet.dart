@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/updater.dart';
+import '../../core/i18n.dart';
 
 /// "New version": its notes, then download progress and the system installer.
 Future<void> showUpdateSheet(BuildContext context, AppRelease release, {String? current}) {
@@ -41,14 +42,14 @@ class _UpdateSheetState extends State<_UpdateSheet> {
       setState(() {
         _progress = null;
         _message = r == 'permission'
-            ? 'Autorise JoSport à installer des applications, reviens ici puis touche « Installer ».'
+            ? tr('Autorise JoSport à installer des applications, reviens ici puis touche « Installer ».')
             : null;
       });
     } on Object {
       if (mounted) {
         setState(() {
           _progress = null;
-          _message = 'Téléchargement impossible. Vérifie ta connexion et réessaie.';
+          _message = tr('Téléchargement impossible. Vérifie ta connexion et réessaie.');
         });
       }
     }
@@ -57,7 +58,7 @@ class _UpdateSheetState extends State<_UpdateSheet> {
   @override
   Widget build(BuildContext context) {
     final r = widget.release;
-    final mb = r.size > 0 ? ' · ${(r.size / 1048576).toStringAsFixed(1).replaceAll('.', ',')} Mo' : '';
+    final mb = r.size > 0 ? tr(' · {0} Mo', [decimal(r.size / 1048576, 1)]) : '';
     final busy = _progress != null;
     return SafeArea(
       child: Padding(
@@ -82,8 +83,8 @@ class _UpdateSheetState extends State<_UpdateSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Nouvelle version',
+                      Text(
+                        tr('Nouvelle version'),
                         style: TextStyle(color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w900),
                       ),
                       Text(
@@ -121,7 +122,7 @@ class _UpdateSheetState extends State<_UpdateSheet> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Téléchargement… ${((_progress ?? 0) * 100).round()} %',
+                tr('Téléchargement… {0} %', [((_progress ?? 0) * 100).round()]),
                 style: const TextStyle(color: AppColors.textDim, fontSize: 12.5),
               ),
             ] else
@@ -136,7 +137,7 @@ class _UpdateSheetState extends State<_UpdateSheet> {
                   ),
                   onPressed: _install,
                   child: Text(
-                    _message == null ? 'Mettre à jour' : 'Installer',
+                    _message == null ? tr('Mettre à jour') : tr('Installer'),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -145,7 +146,7 @@ class _UpdateSheetState extends State<_UpdateSheet> {
               Center(
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Plus tard', style: TextStyle(color: AppColors.textDim)),
+                  child: Text(tr('Plus tard'), style: TextStyle(color: AppColors.textDim)),
                 ),
               ),
           ],

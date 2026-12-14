@@ -1,19 +1,26 @@
+import '../core/i18n.dart';
+
 class League {
   const League({
     required this.slug,
     required this.espnId,
-    required this.name,
+    required String name,
     required this.region,
     this.logoId,
     this.youtubeChannelId,
-  });
+  }) : _name = name;
 
   /// ESPN slug used in URLs, e.g. `eng.1`.
   final String slug;
 
   /// ESPN league id found in event uids (`s:600~l:700`).
   final String espnId;
-  final String name;
+  final String _name;
+
+  /// In the app's language.
+  String get name => tr(_name);
+
+  /// French region name (grouping key): show it with tr().
   final String region;
   final String? logoId;
   final String? youtubeChannelId;

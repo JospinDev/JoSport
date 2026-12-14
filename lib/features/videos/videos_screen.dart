@@ -9,6 +9,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import 'video_card.dart';
 import 'video_showcase.dart';
+import '../../core/i18n.dart';
 
 enum _Filter { all, live, full, highlights, shorts }
 
@@ -61,10 +62,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
             child: Text(
-              'Vidéos',
+              tr('Vidéos'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w900,
@@ -100,7 +101,7 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
     final async = ref.watch(videosProvider(_channel));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vidéos'),
+        title: Text(tr('Vidéos')),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(100),
           child: Column(
@@ -113,7 +114,7 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                   children: [
                     _ChannelChip(
-                      label: 'Toutes les chaînes',
+                      label: tr('Toutes les chaînes'),
                       selected: _channel == null,
                       onTap: () => setState(() => _channel = null),
                     ),
@@ -146,10 +147,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                   MessageView(
                     icon: Icons.videocam_off_outlined,
                     title: _filter == _Filter.live
-                        ? 'Aucun direct officiel en ce moment'
-                        : 'Aucune vidéo pour le moment',
+                        ? tr('Aucun direct officiel en ce moment')
+                        : tr('Aucune vidéo pour le moment'),
                     message: _filter == _Filter.live
-                        ? 'Les directs des chaînes officielles apparaissent ici dès qu’ils sont publiés.'
+                        ? tr('Les directs des chaînes officielles apparaissent ici dès qu’ils sont publiés.')
                         : null,
                   ),
                 ],
@@ -164,8 +165,8 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
               itemBuilder: (_, k) {
                 if (k == 0) return VideoCard(video: hero, related: list);
                 if (k == 1) {
-                  return const Text(
-                    'Contenus publiés par les chaînes officielles. Lecture directement dans l’app.',
+                  return Text(
+                    tr('Contenus publiés par les chaînes officielles. Lecture directement dans l’app.'),
                     style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
                   );
                 }

@@ -15,6 +15,7 @@ import '../alerts/follow_button.dart';
 import '../predictions/prediction_tab.dart';
 import 'lineup_pitch.dart';
 import 'match_tabs.dart';
+import '../../core/i18n.dart';
 
 class MatchScreen extends ConsumerStatefulWidget {
   const MatchScreen({super.key, required this.id, this.leagueSlug, this.tab});
@@ -72,9 +73,9 @@ class _MatchScreenState extends ConsumerState<MatchScreen> {
             appBar: AppBar(),
             body: MessageView(
               icon: Icons.wifi_off_rounded,
-              title: 'Match indisponible',
+              title: tr('Match indisponible'),
               message: e.toString(),
-              action: 'Réessayer',
+              action: tr('Réessayer'),
               onAction: () => ref.invalidate(matchDetailProvider(_key)),
             ),
           ),
@@ -94,12 +95,12 @@ class _MatchBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasLineups = detail.lineups.any((l) => l.starters.isNotEmpty);
     final tabs = <(String, Widget)>[
-      ('Résumé', SummaryTab(detail: detail)),
-      if (detail.match.state == MatchState.pre) ('Prono', PredictionTab(detail: detail)),
-      if (detail.stats.isNotEmpty) ('Stats', StatsTab(detail: detail)),
-      if (hasLineups) ('Compos', LineupsTab(detail: detail)),
-      if (detail.h2h.isNotEmpty || detail.form.isNotEmpty) ('Face-à-face', H2HTab(detail: detail)),
-      if (detail.commentary.isNotEmpty) ('Direct', CommentaryTab(detail: detail)),
+      (tr('Résumé'), SummaryTab(detail: detail)),
+      if (detail.match.state == MatchState.pre) (tr('Prono'), PredictionTab(detail: detail)),
+      if (detail.stats.isNotEmpty) (tr('Stats'), StatsTab(detail: detail)),
+      if (hasLineups) (tr('Compos'), LineupsTab(detail: detail)),
+      if (detail.h2h.isNotEmpty || detail.form.isNotEmpty) (tr('Face-à-face'), H2HTab(detail: detail)),
+      if (detail.commentary.isNotEmpty) (tr('Direct'), CommentaryTab(detail: detail)),
     ];
     final top = MediaQuery.paddingOf(context).top;
     const expanded = 320.0;
@@ -124,7 +125,7 @@ class _MatchBody extends StatelessWidget {
                 if (detail.match.state != MatchState.post && !detail.match.isCancelled)
                   FollowMatchButton(match: detail.match),
                 IconButton(
-                  tooltip: 'Partager',
+                  tooltip: tr('Partager'),
                   icon: const Icon(Icons.share_rounded),
                   onPressed: () => showShareSheet(
                     context,
@@ -236,7 +237,7 @@ class MatchHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final homeC = teamTint(match.home.team.color, AppColors.blue);
     final awayC = teamTint(match.away.team.color, AppColors.accent);
-    final dateLabel = DateFormat("EEEE d MMMM · HH:mm", 'fr_FR').format(match.date);
+    final dateLabel = DateFormat(tr("EEEE d MMMM · HH:mm"), Lang.date).format(match.date);
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -365,7 +366,7 @@ class _CenterScore extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'TAB ${match.home.shootout} - ${match.away.shootout}',
+                tr('TAB {0} - {1}', [match.home.shootout, match.away.shootout]),
                 style: const TextStyle(color: AppColors.textDim, fontWeight: FontWeight.w700, fontSize: 12),
               ),
             ),
@@ -384,18 +385,18 @@ class _CenterScore extends StatelessWidget {
   }
 
   static String _postLabel(MatchSummary m) => switch (m.statusLabel) {
-    'FIN' => 'Terminé',
-    'AP' => 'Après prolongation',
-    'TAB' => 'Tirs au but',
+    'FIN' => tr('Terminé'),
+    'AP' => tr('Après prolongation'),
+    'TAB' => tr('Tirs au but'),
     final other => other,
   };
 
   static String _countdown(DateTime date) {
     final diff = date.difference(DateTime.now());
-    if (diff.isNegative) return 'Bientôt';
-    if (diff.inDays > 0) return 'Dans ${diff.inDays} j ${diff.inHours % 24} h';
-    if (diff.inHours > 0) return 'Dans ${diff.inHours} h ${diff.inMinutes % 60} min';
-    return 'Dans ${diff.inMinutes} min';
+    if (diff.isNegative) return tr('Bientôt');
+    if (diff.inDays > 0) return tr('Dans {0} j {1} h', [diff.inDays, diff.inHours % 24]);
+    if (diff.inHours > 0) return tr('Dans {0} h {1} min', [diff.inHours, diff.inMinutes % 60]);
+    return tr('Dans {0} min', [diff.inMinutes]);
   }
 }
 

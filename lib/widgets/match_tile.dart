@@ -6,9 +6,10 @@ import '../app/theme.dart';
 import '../data/leagues.dart';
 import '../data/models.dart';
 import 'common.dart';
+import '../core/i18n.dart';
 
 final _time = DateFormat.Hm();
-final _shortDate = DateFormat('d MMM', 'fr_FR');
+DateFormat get _shortDate => DateFormat(tr('d MMM'), Lang.date);
 
 class MatchStatus extends StatelessWidget {
   const MatchStatus(this.match, {super.key, this.showDate = false});

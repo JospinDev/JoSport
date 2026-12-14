@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../widgets/common.dart';
 import 'video_card.dart';
 import 'youtube_embed.dart';
+import '../../core/i18n.dart';
 
 /// Plays an official video (or official live) inside the app, with "Regarder sur YouTube" next to it.
 class VideoPlayerScreen extends StatelessWidget {
@@ -72,22 +73,24 @@ class VideoPlayerScreen extends StatelessWidget {
                   ),
                   if (v.kind == VideoKind.live && v.liveState == LiveStreamState.upcoming) ...[
                     const SizedBox(height: 10),
-                    const Text(
-                      'La chaîne officielle diffusera ce match en direct et gratuitement : le lecteur affiche le '
-                      'compte à rebours. Reviens à l’heure du coup d’envoi.',
+                    Text(
+                      tr(
+                        'La chaîne officielle diffusera ce match en direct et gratuitement : le lecteur affiche le compte à rebours. Reviens à l’heure du coup d’envoi.',
+                      ),
                       style: TextStyle(color: AppColors.textDim, fontSize: 13, height: 1.35),
                     ),
                   ],
                   const SizedBox(height: 16),
                   Row(children: [YoutubeButton(url: v.url)]),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Lecture via le lecteur officiel YouTube de la chaîne. '
-                    'Si la chaîne l’interdit, ouvre la vidéo dans YouTube.',
+                  Text(
+                    tr(
+                      'Lecture via le lecteur officiel YouTube de la chaîne. Si la chaîne l’interdit, ouvre la vidéo dans YouTube.',
+                    ),
                     style: TextStyle(color: AppColors.textFaint, fontSize: 12),
                   ),
                   if (next.isNotEmpty) ...[
-                    const SectionTitle('À suivre', padding: EdgeInsets.fromLTRB(0, 26, 0, 12)),
+                    SectionTitle(tr('À suivre'), padding: EdgeInsets.fromLTRB(0, 26, 0, 12)),
                     for (final x in next) ...[
                       VideoRow(
                         video: x,
@@ -114,14 +117,14 @@ class _KindChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, color) = switch (video.kind) {
       VideoKind.live => switch (video.liveState) {
-        LiveStreamState.onAir => ('DIRECT OFFICIEL', AppColors.live),
-        LiveStreamState.upcoming => ('DIRECT PROGRAMMÉ', scheduledColor),
-        LiveStreamState.replay => ('REDIFFUSION DU DIRECT', AppColors.live),
+        LiveStreamState.onAir => (tr('DIRECT OFFICIEL'), AppColors.live),
+        LiveStreamState.upcoming => (tr('DIRECT PROGRAMMÉ'), scheduledColor),
+        LiveStreamState.replay => (tr('REDIFFUSION DU DIRECT'), AppColors.live),
       },
-      VideoKind.fullMatch => ('MATCH COMPLET', AppColors.blue),
-      VideoKind.highlights => ('RÉSUMÉ', AppColors.accent),
+      VideoKind.fullMatch => (tr('MATCH COMPLET'), AppColors.blue),
+      VideoKind.highlights => (tr('RÉSUMÉ'), AppColors.accent),
       VideoKind.short => ('SHORT', AppColors.yellow),
-      VideoKind.other => ('VIDÉO', AppColors.textDim),
+      VideoKind.other => (tr('VIDÉO'), AppColors.textDim),
     };
     return Align(
       alignment: Alignment.centerLeft,

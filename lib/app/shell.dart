@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../state/providers.dart';
 import 'theme.dart';
+import '../core/i18n.dart';
 
 class _Tab {
-  const _Tab(this.icon, this.selectedIcon, this.label);
+  const _Tab(this.icon, this.selectedIcon, this._label);
   final IconData icon;
   final IconData selectedIcon;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 }
 
 const _tabs = [

@@ -7,6 +7,7 @@ import '../core/http_json.dart';
 import 'highlights.dart';
 import 'leagues.dart';
 import 'models.dart';
+import '../core/i18n.dart';
 
 /// Public ESPN JSON endpoints (no key, no quota) + official YouTube RSS feeds.
 class Api {
@@ -233,7 +234,7 @@ class Api {
       }),
     );
     final all = lists.expand((x) => x).toList()..sort((a, b) => b.published.compareTo(a.published));
-    if (all.isEmpty) throw ApiException('Impossible de charger les vidéos.');
+    if (all.isEmpty) throw ApiException(tr('Impossible de charger les vidéos.'));
     return all;
   }
 

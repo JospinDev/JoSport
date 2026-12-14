@@ -6,9 +6,11 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../app/intro.dart';
 import '../../app/theme.dart';
 import '../../core/updater.dart';
+import '../../state/language.dart';
 import '../alerts/alerts_sheet.dart';
 import '../share/share_card.dart';
 import 'update_sheet.dart';
+import '../../core/i18n.dart';
 
 /// Where people can support JoSport: mobile money number, and a USDT (BEP20) address (hidden while empty).
 const supportPhone = '+257 65 80 55 06';
@@ -50,14 +52,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       } else {
         setState(() {
           _checking = false;
-          _status = 'Tu as la dernière version.';
+          _status = tr('Tu as la dernière version.');
         });
       }
     } on Object {
       if (mounted) {
         setState(() {
           _checking = false;
-          _status = 'Pas de connexion. Réessaie plus tard.';
+          _status = tr('Pas de connexion. Réessaie plus tard.');
         });
       }
     }
@@ -67,7 +69,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     const divider = Divider(color: AppColors.border, height: 1, indent: 56);
     return Scaffold(
-      appBar: AppBar(title: const Text('Paramètres')),
+      appBar: AppBar(title: Text(tr('Paramètres'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
@@ -81,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w900),
                 ),
                 subtitle: Text(
-                  _version == null ? 'Tout le foot au même endroit' : 'Version $_version',
+                  _version == null ? tr('Tout le foot au même endroit') : tr('Version {0}', [_version]),
                   style: const TextStyle(color: AppColors.textDim, fontSize: 12.5),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textFaint),
@@ -89,32 +91,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
-          const _Section('Général'),
+          _Section(tr('Général')),
           _Card(
             children: [
               _Tile(
+                Icons.language_rounded,
+                tr('Langue'),
+                '${langFlag(Lang.current)}  ${Lang.current.label}',
+                () => showLanguageSheet(context),
+              ),
+              divider,
+              _Tile(
                 Icons.notifications_none_rounded,
-                'Notifications',
-                'Coups d’envoi, buts, pronos, coupons',
+                tr('Notifications'),
+                tr('Coups d’envoi, buts, pronos, coupons'),
                 () => showAlertsSheet(context),
               ),
               divider,
               _Tile(
                 Icons.star_outline_rounded,
-                'Mes équipes',
-                'Choisir et gérer tes favoris',
+                tr('Mes équipes'),
+                tr('Choisir et gérer tes favoris'),
                 () => context.go('/favorites'),
               ),
               divider,
-              _Tile(Icons.auto_awesome_outlined, 'Revoir le guide de démarrage', null, () => context.push('/welcome')),
+              _Tile(
+                Icons.auto_awesome_outlined,
+                tr('Revoir le guide de démarrage'),
+                null,
+                () => context.push('/welcome'),
+              ),
             ],
           ),
-          const _Section('Application'),
+          _Section(tr('Application')),
           _Card(
             children: [
               _Tile(
                 Icons.system_update_rounded,
-                'Vérifier les mises à jour',
+                tr('Vérifier les mises à jour'),
                 _status,
                 _checking ? null : _check,
                 trailing: _checking
@@ -128,27 +142,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               divider,
               _Tile(
                 Icons.share_rounded,
-                'Partager JoSport',
-                'Envoie l’application à tes amis',
+                tr('Partager JoSport'),
+                tr('Envoie l’application à tes amis'),
                 () => showShareSheet(context, card: const PromoShareCard(), text: promoShareText, fileName: 'josport'),
               ),
             ],
           ),
           const SizedBox(height: 20),
           const SupportCard(),
-          const _Section('Informations'),
+          _Section(tr('Informations')),
           _Card(
             children: [
-              _Tile(Icons.info_outline_rounded, 'À propos de JoSport', null, () => context.push('/about')),
+              _Tile(Icons.info_outline_rounded, tr('À propos de JoSport'), null, () => context.push('/about')),
               divider,
               _Tile(
                 Icons.privacy_tip_outlined,
-                'Politique de confidentialité',
+                tr('Politique de confidentialité'),
                 null,
                 () => context.push('/legal/privacy'),
               ),
               divider,
-              _Tile(Icons.gavel_rounded, 'Conditions d’utilisation', null, () => context.push('/legal/terms')),
+              _Tile(Icons.gavel_rounded, tr('Conditions d’utilisation'), null, () => context.push('/legal/terms')),
             ],
           ),
         ],
@@ -235,7 +249,7 @@ class _AboutScreenState extends State<AboutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('À propos')),
+      appBar: AppBar(title: Text(tr('À propos'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
@@ -251,16 +265,15 @@ class _AboutScreenState extends State<AboutScreen> {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              _version == null ? '' : 'Version $_version',
+              _version == null ? '' : tr('Version {0}', [_version]),
               style: const TextStyle(color: AppColors.textDim, fontSize: 14),
             ),
           ),
           const SizedBox(height: 22),
-          const Text(
-            'JoSport réunit tout le foot au même endroit : scores en direct, compositions, statistiques, '
-            'classements, résumés vidéo, pronos et coupons du jour, alertes et widget pour l’écran d’accueil.\n\n'
-            'L’application est gratuite, sans publicité et sans compte : tes favoris, tes réglages et tes coupons '
-            'restent sur ton téléphone.',
+          Text(
+            tr(
+              'JoSport réunit tout le foot au même endroit : scores en direct, compositions, statistiques, classements, résumés vidéo, pronos et coupons du jour, alertes et widget pour l’écran d’accueil.\n\nL’application est gratuite, sans publicité et sans compte : tes favoris, tes réglages et tes coupons restent sur ton téléphone.',
+            ),
             style: TextStyle(color: AppColors.text, fontSize: 14.5, height: 1.5),
           ),
           const SizedBox(height: 20),
@@ -271,7 +284,7 @@ class _AboutScreenState extends State<AboutScreen> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.border),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.shield_outlined, color: AppColors.yellow, size: 22),
@@ -281,14 +294,14 @@ class _AboutScreenState extends State<AboutScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Jeu responsable',
+                        tr('Jeu responsable'),
                         style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w700),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Les pronos et les coupons sont des estimations, sans aucune garantie. JoSport ne prend '
-                        'aucun pari et n’utilise pas d’argent réel. Ne mise que ce que tu peux te permettre de '
-                        'perdre. Réservé aux plus de 18 ans.',
+                        tr(
+                          'Les pronos et les coupons sont des estimations, sans aucune garantie. JoSport ne prend aucun pari et n’utilise pas d’argent réel. Ne mise que ce que tu peux te permettre de perdre. Réservé aux plus de 18 ans.',
+                        ),
                         style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4),
                       ),
                     ],
@@ -298,9 +311,9 @@ class _AboutScreenState extends State<AboutScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          const Center(
+          Center(
             child: Text(
-              '© 2026 JoSport · Fait avec passion pour le foot',
+              tr('© 2026 JoSport · Fait avec passion pour le foot'),
               style: TextStyle(color: AppColors.textFaint, fontSize: 12),
             ),
           ),
@@ -326,45 +339,48 @@ class SupportCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.favorite_rounded, color: AppColors.live, size: 20),
               SizedBox(width: 8),
               Text(
-                'Soutenir JoSport',
+                tr('Soutenir JoSport'),
                 style: TextStyle(color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w800),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'JoSport est gratuit et sans publicité. Si l’app te plaît, un petit soutien m’aide à la faire grandir. '
-            'Merci !',
+          Text(
+            tr(
+              'JoSport est gratuit et sans publicité. Si l’app te plaît, un petit soutien m’aide à la faire grandir. Merci !',
+            ),
             style: TextStyle(color: AppColors.textDim, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 14),
-          const _PayLine(
+          _PayLine(
             icon: Icons.phone_android_rounded,
             color: AppColors.accent,
-            title: 'Lumicash · Bancobu eNoti',
+            title: tr('Lumicash · Bancobu eNoti'),
             value: supportPhone,
             copy: '+25765805506',
-            copied: 'Numéro copié',
+            copied: tr('Numéro copié'),
           ),
           if (supportUsdtBep20.isNotEmpty) ...[
             const SizedBox(height: 10),
             _PayLine(
               icon: Icons.currency_bitcoin_rounded,
               color: const Color(0xFF26A17B),
-              title: 'USDT · réseau BEP20 (BNB Smart Chain)',
+              title: tr('USDT · réseau BEP20 (BNB Smart Chain)'),
               value: '${supportUsdtBep20.substring(0, 8)}…${supportUsdtBep20.substring(supportUsdtBep20.length - 6)}',
               copy: supportUsdtBep20,
-              copied: 'Adresse USDT copiée',
+              copied: tr('Adresse USDT copiée'),
               onQr: () => _showQr(context),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Envoie uniquement de l’USDT sur le réseau BEP20 : un autre réseau ou une autre monnaie serait perdu.',
+            Text(
+              tr(
+                'Envoie uniquement de l’USDT sur le réseau BEP20 : un autre réseau ou une autre monnaie serait perdu.',
+              ),
               style: TextStyle(color: AppColors.yellow, fontSize: 11.5, height: 1.35),
             ),
           ],
@@ -378,7 +394,7 @@ class SupportCard extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('USDT · BEP20', style: TextStyle(color: AppColors.text)),
+        title: Text(tr('USDT · BEP20'), style: TextStyle(color: AppColors.text)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -400,9 +416,9 @@ class SupportCard extends StatelessWidget {
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: supportUsdtBep20));
               Navigator.of(ctx).pop();
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Adresse USDT copiée')));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Adresse USDT copiée'))));
             },
-            child: const Text('Copier', style: TextStyle(color: AppColors.accent)),
+            child: Text(tr('Copier'), style: TextStyle(color: AppColors.accent)),
           ),
         ],
       ),
@@ -449,12 +465,12 @@ class _PayLine extends StatelessWidget {
           ),
           if (onQr != null)
             IconButton(
-              tooltip: 'QR code',
+              tooltip: tr('QR code'),
               onPressed: onQr,
               icon: const Icon(Icons.qr_code_rounded, color: AppColors.textDim),
             ),
           IconButton(
-            tooltip: 'Copier',
+            tooltip: tr('Copier'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: copy));
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(copied)));
@@ -465,4 +481,44 @@ class _PayLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Français, English, Español: the app restarts in the chosen language, on the same page.
+Future<void> showLanguageSheet(BuildContext context) {
+  return showModalBottomSheet(
+    context: context,
+    backgroundColor: AppColors.surface,
+    showDragHandle: true,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              tr('Langue'),
+              style: const TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.w900),
+            ),
+          ),
+          for (final l in AppLang.values)
+            ListTile(
+              leading: Text(langFlag(l), style: const TextStyle(fontSize: 24)),
+              title: Text(
+                l.label,
+                style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w700),
+              ),
+              trailing: l == Lang.current
+                  ? const Icon(Icons.check_circle_rounded, color: AppColors.accent)
+                  : const Icon(Icons.circle_outlined, color: AppColors.textFaint),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                Language.set(l);
+              },
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
 }

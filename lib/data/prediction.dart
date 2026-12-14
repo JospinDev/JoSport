@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'models.dart';
+import '../core/i18n.dart';
 
 /// A bet with its probability and, when ESPN shows it, the bookmaker's decimal odds.
 class Pick {
@@ -176,18 +177,18 @@ Prediction predictMatch(
 
   final home = m.home.team.short, away = m.away.team.short;
   final picks = [
-    Pick('1', 'Victoire $home', pH, odds: o?.home),
-    Pick('X', 'Match nul', pD, odds: o?.draw),
-    Pick('2', 'Victoire $away', pA, odds: o?.away),
-    Pick('1X', '$home ou nul', pH + pD),
-    Pick('X2', '$away ou nul', pA + pD),
-    Pick('12', 'Pas de match nul', pH + pA),
-    Pick('+1.5', 'Plus de 1,5 but', g.over15),
-    Pick('+2.5', 'Plus de 2,5 buts', g.over25, odds: total ? o.over : null),
-    Pick('-2.5', 'Moins de 2,5 buts', 1 - g.over25, odds: total ? o.under : null),
-    Pick('-3.5', 'Moins de 3,5 buts', 1 - g.over35),
-    Pick('BTTS', 'Les deux équipes marquent', g.btts),
-    Pick('NOBTTS', 'Une équipe ne marque pas', 1 - g.btts),
+    Pick('1', tr('Victoire {0}', [home]), pH, odds: o?.home),
+    Pick('X', tr('Match nul'), pD, odds: o?.draw),
+    Pick('2', tr('Victoire {0}', [away]), pA, odds: o?.away),
+    Pick('1X', tr('{0} ou nul', [home]), pH + pD),
+    Pick('X2', tr('{0} ou nul', [away]), pA + pD),
+    Pick('12', tr('Pas de match nul'), pH + pA),
+    Pick('+1.5', tr('Plus de 1,5 but'), g.over15),
+    Pick('+2.5', tr('Plus de 2,5 buts'), g.over25, odds: total ? o.over : null),
+    Pick('-2.5', tr('Moins de 2,5 buts'), 1 - g.over25, odds: total ? o.under : null),
+    Pick('-3.5', tr('Moins de 3,5 buts'), 1 - g.over35),
+    Pick('BTTS', tr('Les deux équipes marquent'), g.btts),
+    Pick('NOBTTS', tr('Une équipe ne marque pas'), 1 - g.btts),
   ];
   Pick byCode(String c) => picks.firstWhere((p) => p.code == c);
 
@@ -330,24 +331,34 @@ List<(MatchSummary, Prediction)> safestPicks(Iterable<(MatchSummary, Prediction)
     list.where((x) => x.$2.safest.p >= 0.75 && x.$2.confidence != Confidence.low).toList()
       ..sort((a, b) => b.$2.safest.p.compareTo(a.$2.safest.p));
 
-String pct(double p) => '${(p * 100).round()} %';
-String _dec(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
-String oddsFr(double v) => v.toStringAsFixed(2).replaceAll('.', ',');
-String _rank(int r) => r == 1 ? '1er' : '${r}e';
-String _n(int n, String word) => '$n $word${n > 1 ? 's' : ''}';
-String _goals(double v) => '${_dec(v)} but${v >= 2 ? 's' : ''}';
+String pct(double p) => Lang.current == AppLang.en ? '${(p * 100).round()}%' : '${(p * 100).round()}\u00a0%';
+String _dec(double v) => decimal(v, 1);
+String oddsFr(double v) => decimal(v, 2);
+String _rank(int r) => switch (Lang.current) {
+  AppLang.fr => r == 1 ? '1er' : '${r}e',
+  AppLang.es => '$r.º',
+  AppLang.en =>
+    '$r${r % 100 ~/ 10 == 1 ? 'th' : switch (r % 10) {
+            1 => 'st',
+            2 => 'nd',
+            3 => 'rd',
+            _ => 'th',
+          }}',
+};
+String _n(int n, String word) => n > 1 ? tr('{0} ${word}s', [n]) : tr('{0} $word', [n]);
+String _goals(double v) => v >= 2 ? tr('{0} buts', [_dec(v)]) : tr('{0} but', [_dec(v)]);
 
 /// A short French sentence about a run of results (ESPN form, latest first), or null when nothing stands out.
 String? formStreak(String team, String? form) {
   final f = (form ?? '').toUpperCase().replaceAll(RegExp('[^WDL]'), '');
   if (f.length < 3) return null;
   final wins = RegExp('^W+').firstMatch(f)?.group(0)?.length ?? 0;
-  if (wins >= 3) return '$team reste sur $wins victoires de suite.';
+  if (wins >= 3) return tr('{0} reste sur {1} victoires de suite.', [team, wins]);
   final losses = RegExp('^L+').firstMatch(f)?.group(0)?.length ?? 0;
-  if (losses >= 2) return '$team reste sur $losses défaites.';
+  if (losses >= 2) return tr('{0} reste sur {1} défaites.', [team, losses]);
   final noWin = RegExp('^[DL]+').firstMatch(f)?.group(0)?.length ?? 0;
-  if (noWin >= 4) return '$team n’a plus gagné depuis $noWin matchs.';
-  if (!f.contains('L') && f.length >= 5) return '$team est invaincu sur ses ${f.length} derniers matchs.';
+  if (noWin >= 4) return tr('{0} n’a plus gagné depuis {1} matchs.', [team, noWin]);
+  if (!f.contains('L') && f.length >= 5) return tr('{0} est invaincu sur ses {1} derniers matchs.', [team, f.length]);
   return null;
 }
 
@@ -367,19 +378,42 @@ List<String> _analysis(
   final home = m.home.team.short, away = m.away.team.short;
   final lines = <String>[];
   if (hr != null && ar != null) {
-    lines.add('$home (${_rank(hr.rank)}, ${hr.points} pts) reçoit $away (${_rank(ar.rank)}, ${ar.points} pts).');
+    lines.add(
+      tr('{0} ({1}, {2} pts) reçoit {3} ({4}, {5} pts).', [
+        home,
+        _rank(hr.rank),
+        hr.points,
+        away,
+        _rank(ar.rank),
+        ar.points,
+      ]),
+    );
     if (hr.played > 0 && ar.played > 0) {
       lines.add(
-        '$home marque ${_goals(hr.goalsFor / hr.played)} et en encaisse ${_dec(hr.goalsAgainst / hr.played)} '
-        'par match (${hr.won} V, ${hr.drawn} N, ${hr.lost} D) ; $away : ${_dec(ar.goalsFor / ar.played)} et '
-        '${_dec(ar.goalsAgainst / ar.played)} (${ar.won} V, ${ar.drawn} N, ${ar.lost} D).',
+        tr(
+          '{0} marque {1} et en encaisse {2} par match ({3} V, {4} N, {5} D) ; {6} : {7} et {8} ({9} V, {10} N, {11} D).',
+          [
+            home,
+            _goals(hr.goalsFor / hr.played),
+            _dec(hr.goalsAgainst / hr.played),
+            hr.won,
+            hr.drawn,
+            hr.lost,
+            away,
+            _dec(ar.goalsFor / ar.played),
+            _dec(ar.goalsAgainst / ar.played),
+            ar.won,
+            ar.drawn,
+            ar.lost,
+          ],
+        ),
       );
     }
     final notes = [
-      if (hr.noteText != null) '$home est en zone « ${standingNoteFr(hr.noteText!)} »',
-      if (ar.noteText != null) '$away en zone « ${standingNoteFr(ar.noteText!)} »',
+      if (hr.noteText != null) tr('{0} est en zone « {1} »', [home, standingNoteFr(hr.noteText!)]),
+      if (ar.noteText != null) tr('{0} en zone « {1} »', [away, standingNoteFr(ar.noteText!)]),
     ];
-    if (notes.isNotEmpty) lines.add('Enjeu : ${notes.join(', ')}.');
+    if (notes.isNotEmpty) lines.add(tr('Enjeu : {0}.', [notes.join(', ')]));
   }
   for (final (team, f) in [(home, m.home.form), (away, m.away.form)]) {
     final streak = formStreak(team, f);
@@ -396,7 +430,14 @@ List<String> _analysis(
       n++;
     }
     if (n >= 3) {
-      lines.add('Sur ses $n derniers matchs, ${tf.team.short} a marqué ${_n(gf, 'but')} et en a encaissé $gaSum.');
+      lines.add(
+        tr('Sur ses {0} derniers matchs, {1} a marqué {2} et en a encaissé {3}.', [
+          n,
+          tf.team.short,
+          _n(gf, 'but'),
+          gaSum,
+        ]),
+      );
     }
   }
   if (h2h.isNotEmpty) {
@@ -415,32 +456,61 @@ List<String> _analysis(
     }
     if (w + d + l > 0) {
       lines.add(
-        'Face-à-face récents : ${_n(w, 'victoire')} pour $home, ${_n(d, 'nul')}, ${_n(l, 'victoire')} pour $away.',
+        tr('Face-à-face récents : {0} pour {1}, {2}, {3} pour {4}.', [
+          _n(w, 'victoire'),
+          home,
+          _n(d, 'nul'),
+          _n(l, 'victoire'),
+          away,
+        ]),
       );
     }
   }
   final top = scores.first;
   lines.add(
-    'Buts attendus : ${_dec(xgH)} pour $home, ${_dec(xgA)} pour $away. '
-    'Score le plus probable : ${top.$1}-${top.$2} (${pct(top.$3)}).',
+    tr('Buts attendus : {0} pour {1}, {2} pour {3}. Score le plus probable : {4}-{5} ({6}).', [
+      _dec(xgH),
+      home,
+      _dec(xgA),
+      away,
+      top.$1,
+      top.$2,
+      pct(top.$3),
+    ]),
   );
   final o = m.odds;
   if (o != null && o.has1x2 && market.$1 != null && market.$2 != null) {
     lines.add(
-      'Cotes ${o.provider ?? 'du marché'} : 1 à ${oddsFr(o.home!)}, nul à ${oddsFr(o.draw!)}, '
-      '2 à ${oddsFr(o.away!)}.',
+      tr('Cotes {0} : 1 à {1}, nul à {2}, 2 à {3}.', [
+        o.provider ?? tr('du marché'),
+        oddsFr(o.home!),
+        oddsFr(o.draw!),
+        oddsFr(o.away!),
+      ]),
     );
     // Where the table and the bookmaker disagree, say so: it is where a bet can be worth it, or a trap.
     final (mh, ma) = (market.$1!, market.$2!);
     if (hr != null && ar != null) {
       if (model.$1 - mh > 0.08) {
-        lines.add('Les stats donnent $home plus fort (${pct(model.$1)}) que le marché (${pct(mh)}).');
+        lines.add(tr('Les stats donnent {0} plus fort ({1}) que le marché ({2}).', [home, pct(model.$1), pct(mh)]));
       } else if (model.$2 - ma > 0.08) {
-        lines.add('Les stats donnent $away plus fort (${pct(model.$2)}) que le marché (${pct(ma)}).');
+        lines.add(tr('Les stats donnent {0} plus fort ({1}) que le marché ({2}).', [away, pct(model.$2), pct(ma)]));
       } else if (mh - model.$1 > 0.08) {
-        lines.add('Le marché croit plus en $home (${pct(mh)}) que les stats (${pct(model.$1)}) : absences adverses ?');
+        lines.add(
+          tr('Le marché croit plus en {0} ({1}) que les stats ({2}) : absences adverses ?', [
+            home,
+            pct(mh),
+            pct(model.$1),
+          ]),
+        );
       } else if (ma - model.$2 > 0.08) {
-        lines.add('Le marché croit plus en $away (${pct(ma)}) que les stats (${pct(model.$2)}) : absences adverses ?');
+        lines.add(
+          tr('Le marché croit plus en {0} ({1}) que les stats ({2}) : absences adverses ?', [
+            away,
+            pct(ma),
+            pct(model.$2),
+          ]),
+        );
       }
     }
   }

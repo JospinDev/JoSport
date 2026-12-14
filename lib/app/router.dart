@@ -21,6 +21,7 @@ import '../features/videos/video_player_screen.dart';
 import '../features/videos/videos_screen.dart';
 import '../features/videos/youtube_embed.dart';
 import 'shell.dart';
+import '../core/i18n.dart';
 
 /// Bottom navigation tabs, in order.
 const shellTabs = ['/', '/live', '/predictions', '/videos', '/competitions', '/favorites'];
@@ -93,7 +94,7 @@ final appRouter = GoRouter(
       },
     ),
   ],
-  errorBuilder: (_, state) => Scaffold(body: Center(child: Text('Page introuvable\n${state.uri}'))),
+  errorBuilder: (_, state) => Scaffold(body: Center(child: Text(tr('Page introuvable\n{0}', [state.uri])))),
 );
 
 // ---------- Navigation helpers ----------

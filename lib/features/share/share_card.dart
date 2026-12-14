@@ -14,6 +14,7 @@ import '../../data/models.dart';
 import '../../data/prediction.dart';
 import '../../widgets/common.dart';
 import '../coupons/coupons_view.dart';
+import '../../core/i18n.dart';
 
 /// Shows [card] as it will be shared, then sends it as a picture (WhatsApp, Facebook…) with [text].
 Future<void> showShareSheet(
@@ -62,7 +63,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       if (mounted) Navigator.of(context).pop();
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Partage impossible')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Partage impossible'))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -96,7 +97,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.bg),
                       )
                     : const Icon(Icons.share_rounded),
-                label: const Text('Partager', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                label: Text(tr('Partager'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
               ),
             ),
           ],
@@ -164,9 +165,9 @@ class MatchShareCard extends StatelessWidget {
     final m = match;
     final played = m.state != MatchState.pre;
     final status = switch (m.state) {
-      MatchState.post => 'Terminé',
-      MatchState.live => m.clock.isEmpty ? 'En direct' : 'En direct · ${m.clock}',
-      _ => DateFormat('EEEE d MMMM · HH:mm', 'fr_FR').format(m.date),
+      MatchState.post => tr('Terminé'),
+      MatchState.live => m.clock.isEmpty ? tr('En direct') : tr('En direct · {0}', [m.clock]),
+      _ => DateFormat(tr('EEEE d MMMM · HH:mm'), Lang.date).format(m.date),
     };
     Widget team(MatchSide s) => Expanded(
       child: Column(
@@ -257,8 +258,12 @@ class MatchShareCard extends StatelessWidget {
 }
 
 String matchShareText(MatchSummary m) => m.state == MatchState.pre
-    ? '${m.home.team.name} – ${m.away.team.name}, ${DateFormat('EEEE d MMMM à HH:mm', 'fr_FR').format(m.date)} · via JoSport'
-    : '${m.home.team.name} ${m.home.score ?? 0}-${m.away.score ?? 0} ${m.away.team.name} · via JoSport';
+    ? tr('{0} – {1}, {2} · via JoSport', [
+        m.home.team.name,
+        m.away.team.name,
+        DateFormat(tr('EEEE d MMMM à HH:mm'), Lang.date).format(m.date),
+      ])
+    : tr('{0} {1}-{2} {3} · via JoSport', [m.home.team.name, m.home.score ?? 0, m.away.score ?? 0, m.away.team.name]);
 
 /// A coupon and its bets as a picture.
 class CouponShareCard extends StatelessWidget {
@@ -269,7 +274,7 @@ class CouponShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = coupon, color = couponColor(c.kind);
     return _Frame(
-      tag: DateFormat('EEEE d MMMM', 'fr_FR').format(c.day),
+      tag: DateFormat(tr('EEEE d MMMM'), Lang.date).format(c.day),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -279,7 +284,7 @@ class CouponShareCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Coupon ${c.kind.label}',
+                  tr('Coupon {0}', [c.kind.label]),
                   style: const TextStyle(color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -334,7 +339,7 @@ class CouponShareCard extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(14)),
             child: Row(
               children: [
-                const Text('Cote totale', style: TextStyle(color: AppColors.textDim, fontSize: 13)),
+                Text(tr('Cote totale'), style: TextStyle(color: AppColors.textDim, fontSize: 13)),
                 const Spacer(),
                 Text(
                   oddsText(c),
@@ -350,9 +355,9 @@ class CouponShareCard extends StatelessWidget {
 }
 
 String couponShareText(Coupon c) => switch (c.status) {
-  CouponStatus.won => 'Coupon ${c.kind.label} gagné ✅ cote ${oddsText(c)} · via JoSport',
-  CouponStatus.lost => 'Coupon ${c.kind.label} · via JoSport',
-  CouponStatus.pending => 'Mon coupon ${c.kind.label} du jour, cote ${oddsText(c)} · via JoSport',
+  CouponStatus.won => tr('Coupon {0} gagné ✅ cote {1} · via JoSport', [c.kind.label, oddsText(c)]),
+  CouponStatus.lost => tr('Coupon {0} · via JoSport', [c.kind.label]),
+  CouponStatus.pending => tr('Mon coupon {0} du jour, cote {1} · via JoSport', [c.kind.label, oddsText(c)]),
 };
 
 /// The coupons record as a picture.
@@ -363,14 +368,15 @@ class RecordShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Frame(
-    tag: 'Bilan des coupons',
+    tag: tr('Bilan des coupons'),
     child: RecordBody(title: title, stats: stats),
   );
 }
 
-String recordShareText(String title, CouponStats s) =>
-    'Coupons JoSport ${title.toLowerCase()} : ${s.won} gagnés sur ${s.settled}, gain simulé ${fbu(s.gain)} '
-    '(${fbu(couponStake, sign: false)} par coupon)';
+String recordShareText(String title, CouponStats s) => tr(
+  'Coupons JoSport {0} : {1} gagnés sur {2}, gain simulé {3} ({4} par coupon)',
+  [title.toLowerCase(), s.won, s.settled, fbu(s.gain), fbu(couponStake, sign: false)],
+);
 
 /// The picture sent by "Partager JoSport": what the app does, and a QR code to download it.
 class PromoShareCard extends StatelessWidget {
@@ -428,29 +434,37 @@ class PromoShareCard extends StatelessWidget {
             children: [
               const LogoMark(size: 46),
               const SizedBox(width: 10),
-              const Text(
-                'Jo',
+              Text(
+                tr('Jo'),
                 style: TextStyle(color: AppColors.text, fontSize: 30, fontWeight: FontWeight.w900),
               ),
               ShaderMask(
                 shaderCallback: (r) => AppColors.brandGradient.createShader(r),
-                child: const Text(
-                  'Sport',
+                child: Text(
+                  tr('Sport'),
                   style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Tout le foot au même endroit',
+          Text(
+            tr('Tout le foot au même endroit'),
             style: TextStyle(color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
-          feature(Icons.sports_soccer_rounded, 'Scores en direct', 'Buts, compos, stats, classements'),
-          feature(Icons.play_circle_rounded, 'Résumés vidéo', 'Les buts des matchs, dans l’app'),
-          feature(Icons.confirmation_number_rounded, 'Pronos et coupons du jour', 'Avec le bilan de la semaine'),
-          feature(Icons.notifications_active_rounded, 'Alertes et widget', 'Coups d’envoi, buts, scores finaux'),
+          feature(Icons.sports_soccer_rounded, tr('Scores en direct'), tr('Buts, compos, stats, classements')),
+          feature(Icons.play_circle_rounded, tr('Résumés vidéo'), tr('Les buts des matchs, dans l’app')),
+          feature(
+            Icons.confirmation_number_rounded,
+            tr('Pronos et coupons du jour'),
+            tr('Avec le bilan de la semaine'),
+          ),
+          feature(
+            Icons.notifications_active_rounded,
+            tr('Alertes et widget'),
+            tr('Coups d’envoi, buts, scores finaux'),
+          ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(12),
@@ -463,17 +477,17 @@ class PromoShareCard extends StatelessWidget {
                   child: QrImageView(data: downloadPage, size: 84, padding: EdgeInsets.zero),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Gratuit · Android',
+                        tr('Gratuit · Android'),
                         style: TextStyle(color: AppColors.accent, fontSize: 15, fontWeight: FontWeight.w900),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Scanne le code ou ouvre le lien du message pour télécharger.',
+                        tr('Scanne le code ou ouvre le lien du message pour télécharger.'),
                         style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.35),
                       ),
                     ],
@@ -488,6 +502,7 @@ class PromoShareCard extends StatelessWidget {
   }
 }
 
-const promoShareText =
-    '⚽ JoSport : scores en direct, résumés vidéo, pronos et coupons du jour, gratuit et sans pub.\n'
-    '📲 Télécharge l’app : $downloadPage';
+String get promoShareText => tr(
+  '⚽ JoSport : scores en direct, résumés vidéo, pronos et coupons du jour, gratuit et sans pub.\n📲 Télécharge l’app : {0}',
+  [downloadPage],
+);

@@ -10,6 +10,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/match_tile.dart';
 import '../alerts/alerts_sheet.dart';
+import '../../core/i18n.dart';
 
 class FavoritesScreen extends ConsumerWidget {
   const FavoritesScreen({super.key});
@@ -19,10 +20,10 @@ class FavoritesScreen extends ConsumerWidget {
     final favs = ref.watch(favoritesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes favoris'),
+        title: Text(tr('Mes favoris')),
         actions: [
           IconButton(
-            tooltip: 'Notifications',
+            tooltip: tr('Notifications'),
             onPressed: () => showAlertsSheet(context),
             icon: const Icon(Icons.notifications_none_rounded),
           ),
@@ -33,9 +34,11 @@ class FavoritesScreen extends ConsumerWidget {
       body: favs.isEmpty
           ? MessageView(
               icon: Icons.star_outline_rounded,
-              title: 'Aucune équipe favorite',
-              message: 'Ajoute tes équipes avec l’étoile ⭐ sur leur page pour suivre leurs matchs en un coup d’œil.',
-              action: 'Chercher une équipe',
+              title: tr('Aucune équipe favorite'),
+              message: tr(
+                'Ajoute tes équipes avec l’étoile ⭐ sur leur page pour suivre leurs matchs en un coup d’œil.',
+              ),
+              action: tr('Chercher une équipe'),
               onAction: () => context.push('/search'),
             )
           : ListView.separated(
@@ -100,11 +103,11 @@ class _FavoriteCard extends ConsumerWidget {
               child: LinearProgressIndicator(color: AppColors.accent),
             ),
           if (lastMatch != null) ...[
-            const _Label('Dernier match'),
+            _Label(tr('Dernier match')),
             MatchTile(lastMatch, showDate: true, showLeague: true),
           ],
           if (nextMatch != null) ...[
-            const _Label('Prochain match'),
+            _Label(tr('Prochain match')),
             MatchTile(nextMatch, showDate: true, showLeague: true),
           ],
           const SizedBox(height: 6),

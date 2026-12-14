@@ -1,5 +1,6 @@
 import 'models.dart';
 import 'prediction.dart';
+import '../core/i18n.dart';
 
 /// The kinds of notifications, one Android channel each: the phone's settings can mute each one.
 enum AlertKind {
@@ -10,10 +11,12 @@ enum AlertKind {
   coupons('coupons', 'Coupons', 'Coupons JoSport gagnés ou perdus', 2),
   tracking('tracking', 'Suivi en direct', 'Le score des matchs suivis pendant qu’ils se jouent', 0);
 
-  const AlertKind(this.channelId, this.label, this.description, this.level);
+  const AlertKind(this.channelId, this._label, this._description, this.level);
   final String channelId;
-  final String label;
-  final String description;
+  final String _label;
+  final String _description;
+  String get label => tr(_label);
+  String get description => tr(_description);
 
   /// 2: sound and pop-up, 1: sound, 0: silent.
   final int level;
@@ -74,7 +77,7 @@ Alert kickoffAlert({
   'kickoff:$id',
   AlertKind.kickoff,
   '$home – $away · ${hm(date)}',
-  '${league == null ? '' : '$league · '}coup d’envoi dans 15 min',
+  tr('{0}coup d’envoi dans 15 min', [league == null ? '' : '$league · ']),
   at: date.subtract(kickoffLead),
   route: matchRoute(id, slug),
 );
@@ -90,7 +93,7 @@ Alert livesAlert(DateTime start, List<OfficialLive> group) {
     return Alert(
       key,
       AlertKind.lives,
-      '🔴 ${name(l)} en direct gratuit',
+      tr('🔴 {0} en direct gratuit', [name(l)]),
       '${league == null ? '' : '$league · '}${hm(start)} · ${l.video.channel}',
       at: at,
       route: '/live',
@@ -99,7 +102,7 @@ Alert livesAlert(DateTime start, List<OfficialLive> group) {
   return Alert(
     key,
     AlertKind.lives,
-    '🔴 ${group.length} matchs en direct gratuit · ${hm(start)}',
+    tr('🔴 {0} matchs en direct gratuit · {1}', [group.length, hm(start)]),
     [for (final l in group) '${name(l)} (${l.video.channel})'].join('\n'),
     at: at,
     route: '/live',
@@ -114,7 +117,7 @@ Alert? picksAlert(DateTime at, List<(MatchSummary, Prediction)> predictions) {
   return Alert(
     'picks:${at.year}${two(at.month)}${two(at.day)}',
     AlertKind.picks,
-    'Pronos du jour',
+    tr('Pronos du jour'),
     [for (final (m, p) in picks) '${m.home.team.short} – ${m.away.team.short} : ${p.safest.label} (${pct(p.safest.p)})']
         .join('\n'),
     at: at,
@@ -141,12 +144,12 @@ Alert? scoreAlert(MatchSummary before, MatchSummary now) {
     final hs = int.tryParse(now.home.shootout ?? ''), as = int.tryParse(now.away.shootout ?? '');
     final extra = [
       if (hs != null && as != null && hs != as)
-        'tirs au but $hs-$as'
+        tr('tirs au but {0}-{1}', [hs, as])
       else if (now.statusName.contains('AET') || now.statusName.endsWith('_ET'))
-        'après prolongation',
+        tr('après prolongation'),
       if (where.isNotEmpty) where,
     ].join(' · ');
-    return Alert(key, AlertKind.goals, 'Terminé · $score', extra, route: route);
+    return Alert(key, AlertKind.goals, tr('Terminé · {0}', [score]), extra, route: route);
   }
 
   if (h1 > h0 || a1 > a0) {
@@ -164,7 +167,7 @@ Alert? scoreAlert(MatchSummary before, MatchSummary now) {
     );
   }
   if (h1 < h0 || a1 < a0) {
-    return Alert(key, AlertKind.goals, 'But annulé · $score', where, route: route);
+    return Alert(key, AlertKind.goals, tr('But annulé · {0}', [score]), where, route: route);
   }
   return null;
 }
@@ -173,6 +176,6 @@ Alert? scoreAlert(MatchSummary before, MatchSummary now) {
 String trackerLine(MatchSummary m) {
   final home = m.home.team.short, away = m.away.team.short;
   if (m.state == MatchState.pre) return '$home – $away à ${hm(m.date)}';
-  final time = m.statusName == 'STATUS_HALFTIME' ? 'mi-temps' : (m.state == MatchState.post ? 'terminé' : m.clock);
+  final time = m.statusName == 'STATUS_HALFTIME' ? 'mi-temps' : (m.state == MatchState.post ? tr('terminé') : m.clock);
   return '$home ${_score(m.home)}-${_score(m.away)} $away${time.isEmpty ? '' : ' · $time'}';
 }

@@ -10,6 +10,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../videos/video_card.dart';
 import '../videos/youtube_embed.dart';
+import '../../core/i18n.dart';
 
 /// Scroll view for a tab inside the match NestedScrollView.
 class TabScroll extends StatelessWidget {
@@ -49,7 +50,7 @@ class SummaryTab extends ConsumerWidget {
       children: [
         _WatchCard(detail: detail, official: official),
         if (official.isNotEmpty) ...[
-          const SectionTitle('Vidéos officielles du match', padding: EdgeInsets.fromLTRB(4, 22, 4, 10)),
+          SectionTitle(tr('Vidéos officielles du match'), padding: EdgeInsets.fromLTRB(4, 22, 4, 10)),
           SizedBox(
             height: 186,
             child: ListView.separated(
@@ -65,7 +66,7 @@ class SummaryTab extends ConsumerWidget {
         ],
         if (timeline.isNotEmpty) ...[
           SectionTitle(
-            match.isLive ? 'Temps forts (en direct)' : 'Temps forts',
+            match.isLive ? tr('Temps forts (en direct)') : tr('Temps forts'),
             padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
           ),
           Card(
@@ -75,14 +76,14 @@ class SummaryTab extends ConsumerWidget {
             ),
           ),
         ] else if (match.state == MatchState.pre)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: _InfoBanner(
               icon: Icons.schedule_rounded,
-              text: 'Les compositions, le direct et les statistiques apparaîtront ici avant et pendant le match.',
+              text: tr('Les compositions, le direct et les statistiques apparaîtront ici avant et pendant le match.'),
             ),
           ),
-        const SectionTitle('Infos du match', padding: EdgeInsets.fromLTRB(4, 22, 4, 10)),
+        SectionTitle(tr('Infos du match'), padding: EdgeInsets.fromLTRB(4, 22, 4, 10)),
         _MatchInfoCard(detail: detail),
       ],
     );
@@ -126,24 +127,24 @@ class _WatchCard extends StatelessWidget {
       MatchState.pre => LiveStreamState.upcoming,
       MatchState.post => LiveStreamState.replay,
     };
-    final where = liveVideo == null ? '' : (liveVideo.embeddable ? 'dans l’app' : 'sur YouTube');
+    final where = liveVideo == null ? '' : (liveVideo.embeddable ? tr('dans l’app') : tr('sur YouTube'));
     final query = '${match.home.team.name} vs ${match.away.team.name} ${live ? 'live' : 'highlights'}';
     final (title, subtitle) = switch (match.state) {
       MatchState.live => (
-        'Match en cours · ${match.statusLabel}',
+        tr('Match en cours · {0}', [match.statusLabel]),
         liveVideo != null
-            ? 'Direct officiel gratuit de ${liveVideo.channel} : à regarder $where.'
-            : 'Score, stats et commentaire se mettent à jour tout seuls.',
+            ? tr('Direct officiel gratuit de {0} : à regarder {1}.', [liveVideo.channel, where])
+            : tr('Score, stats et commentaire se mettent à jour tout seuls.'),
       ),
       MatchState.post => (
-        'Résumé vidéo',
-        best != null ? 'Vidéo officielle disponible : lecture dans l’app.' : 'Buts et temps forts sur YouTube.',
+        tr('Résumé vidéo'),
+        best != null ? tr('Vidéo officielle disponible : lecture dans l’app.') : tr('Buts et temps forts sur YouTube.'),
       ),
       MatchState.pre => (
-        'Où regarder ce match',
+        tr('Où regarder ce match'),
         liveVideo != null
-            ? 'Diffusé en direct et gratuitement par la chaîne officielle ${liveVideo.channel} ($where).'
-            : 'Diffuseurs officiels connus et chaîne de la compétition.',
+            ? tr('Diffusé en direct et gratuitement par la chaîne officielle {0} ({1}).', [liveVideo.channel, where])
+            : tr('Diffuseurs officiels connus et chaîne de la compétition.'),
       ),
     };
 
@@ -203,7 +204,7 @@ class _WatchCard extends StatelessWidget {
             YoutubeButton(
               url: youtubeSearch(query),
               compact: true,
-              label: live ? 'Chercher un direct officiel' : 'Chercher le résumé',
+              label: live ? tr('Chercher un direct officiel') : tr('Chercher le résumé'),
             ),
           ],
           const SizedBox(height: 14),
@@ -213,19 +214,19 @@ class _WatchCard extends StatelessWidget {
             children: [
               const Icon(Icons.live_tv_rounded, size: 16, color: AppColors.textDim),
               const SizedBox(width: 8),
-              const Text('Où regarder', style: TextStyle(fontWeight: FontWeight.w800)),
+              Text(tr('Où regarder'), style: TextStyle(fontWeight: FontWeight.w800)),
               const Spacer(),
               if (detail.broadcasts.isNotEmpty)
                 Text(
-                  'Diffuseurs ${_regionFr(detail.broadcasts.first.region)}',
+                  tr('Diffuseurs {0}', [_regionFr(detail.broadcasts.first.region)]),
                   style: const TextStyle(color: AppColors.textFaint, fontSize: 11.5),
                 ),
             ],
           ),
           const SizedBox(height: 10),
           if (detail.broadcasts.isEmpty)
-            const Text(
-              'Diffuseur non communiqué. Vérifie chez ton diffuseur local (TV ou appli officielle).',
+            Text(
+              tr('Diffuseur non communiqué. Vérifie chez ton diffuseur local (TV ou appli officielle).'),
               style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
             )
           else
@@ -250,9 +251,9 @@ class _WatchCard extends StatelessWidget {
 }
 
 String _regionFr(String? region) => switch (region) {
-  'us' => 'aux États-Unis',
-  'gb' || 'uk' => 'au Royaume-Uni',
-  'fr' => 'en France',
+  'us' => tr('aux États-Unis'),
+  'gb' || 'uk' => tr('au Royaume-Uni'),
+  'fr' => tr('en France'),
   null => 'officiels',
   _ => '(${region.toUpperCase()})',
 };
@@ -342,7 +343,7 @@ class _TimelineRow extends StatelessWidget {
     final suffix = switch (event.kind) {
       TimelineKind.penaltyGoal => ' (pen.)',
       TimelineKind.ownGoal => ' (csc)',
-      TimelineKind.penaltyMissed => ' (pen. manqué)',
+      TimelineKind.penaltyMissed => tr(' (pen. manqué)'),
       _ => '',
     };
     final lines = <Widget>[
@@ -357,7 +358,7 @@ class _TimelineRow extends StatelessWidget {
           style: const TextStyle(color: AppColors.loss, fontSize: 12, fontWeight: FontWeight.w600),
         ),
       if (isGoal && event.secondary != null && event.kind != TimelineKind.ownGoal)
-        Text('Passe : ${event.secondary}', style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+        Text(tr('Passe : {0}', [event.secondary]), style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
       if (isGoal && score != null) Text(score!, style: scoreStyle(12, color: AppColors.accent)),
     ];
     final textCol = Flexible(
@@ -396,13 +397,13 @@ class _MatchInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = detail.match;
     final rows = <(IconData, String, String)>[
-      if (m.leagueName != null) (Icons.emoji_events_outlined, 'Compétition', m.leagueName!),
-      (Icons.event_rounded, 'Date', DateFormat('EEEE d MMMM y', 'fr_FR').format(m.date)),
-      (Icons.schedule_rounded, "Coup d'envoi", DateFormat.Hm().format(m.date)),
-      if (m.venue != null) (Icons.stadium_outlined, 'Stade', m.venue!),
-      if (detail.city != null) (Icons.location_on_outlined, 'Ville', detail.city!),
+      if (m.leagueName != null) (Icons.emoji_events_outlined, tr('Compétition'), m.leagueName!),
+      (Icons.event_rounded, tr('Date'), DateFormat(tr('EEEE d MMMM y'), Lang.date).format(m.date)),
+      (Icons.schedule_rounded, tr('Coup d\'envoi'), DateFormat.Hm().format(m.date)),
+      if (m.venue != null) (Icons.stadium_outlined, tr('Stade'), m.venue!),
+      if (detail.city != null) (Icons.location_on_outlined, tr('Ville'), detail.city!),
       if (detail.attendance != null && detail.attendance! > 0)
-        (Icons.groups_outlined, 'Affluence', NumberFormat.decimalPattern('fr_FR').format(detail.attendance)),
+        (Icons.groups_outlined, tr('Affluence'), NumberFormat.decimalPattern(Lang.date).format(detail.attendance)),
     ];
     return Card(
       child: Column(
@@ -504,8 +505,8 @@ class _PossessionBar extends StatelessWidget {
           children: [
             Text('${row.home.round()}%', style: scoreStyle(22, color: homeC)),
             const Spacer(),
-            const Text(
-              'Possession',
+            Text(
+              tr('Possession'),
               style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textDim),
             ),
             const Spacer(),
@@ -625,14 +626,14 @@ class H2HTab extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
               child: Row(
                 children: [
-                  _H2HCount(logo: m.home.team.logo, value: hw, label: 'Victoires', color: AppColors.blue),
-                  _H2HCount(value: dr, label: 'Nuls', color: AppColors.textDim),
-                  _H2HCount(logo: m.away.team.logo, value: aw, label: 'Victoires', color: AppColors.accent),
+                  _H2HCount(logo: m.home.team.logo, value: hw, label: tr('Victoires'), color: AppColors.blue),
+                  _H2HCount(value: dr, label: tr('Nuls'), color: AppColors.textDim),
+                  _H2HCount(logo: m.away.team.logo, value: aw, label: tr('Victoires'), color: AppColors.accent),
                 ],
               ),
             ),
           ),
-          const SectionTitle('Dernières confrontations', padding: EdgeInsets.fromLTRB(4, 22, 4, 10)),
+          SectionTitle(tr('Dernières confrontations'), padding: EdgeInsets.fromLTRB(4, 22, 4, 10)),
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -646,7 +647,7 @@ class H2HTab extends StatelessWidget {
           ),
         ],
         for (final f in detail.form) ...[
-          SectionTitle('Forme · ${f.team.name}', padding: const EdgeInsets.fromLTRB(4, 22, 4, 10)),
+          SectionTitle(tr('Forme · {0}', [f.team.name]), padding: const EdgeInsets.fromLTRB(4, 22, 4, 10)),
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -719,7 +720,10 @@ class _H2HGameRow extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              [if (game.date != null) DateFormat('d MMM y', 'fr_FR').format(game.date!), ?game.competition].join(' · '),
+              [
+                if (game.date != null) DateFormat(tr('d MMM y'), Lang.date).format(game.date!),
+                ?game.competition,
+              ].join(' · '),
               style: const TextStyle(color: AppColors.textFaint, fontSize: 11.5, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
@@ -806,7 +810,7 @@ class _FormGameRow extends StatelessWidget {
             SizedBox(
               width: 52,
               child: Text(
-                game.date == null ? '' : DateFormat('dd/MM', 'fr_FR').format(game.date!),
+                game.date == null ? '' : DateFormat('dd/MM', Lang.date).format(game.date!),
                 style: const TextStyle(color: AppColors.textDim, fontSize: 12),
               ),
             ),
@@ -855,14 +859,14 @@ class CommentaryTab extends StatelessWidget {
       name: 'commentary',
       children: [
         if (detail.match.isLive)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
                 LiveDot(),
                 SizedBox(width: 8),
                 Text(
-                  'Commentaire en direct (en anglais) · mise à jour auto',
+                  tr('Commentaire en direct (en anglais) · mise à jour auto'),
                   style: TextStyle(color: AppColors.textDim, fontWeight: FontWeight.w600, fontSize: 12.5),
                 ),
               ],

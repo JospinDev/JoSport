@@ -1,5 +1,6 @@
 import 'countries.dart';
 import 'leagues.dart';
+import '../core/i18n.dart';
 
 // ---------- JSON helpers (ESPN data is loosely typed) ----------
 Map<String, dynamic> m(Object? o) => o is Map ? o.cast<String, dynamic>() : const {};
@@ -100,17 +101,17 @@ String roundFr(String round) {
   String one(String part) {
     final p = part.trim();
     final key = p.toLowerCase();
-    if (exact.containsKey(key)) return exact[key]!;
+    if (exact.containsKey(key)) return tr(exact[key]!);
     final group = RegExp(r'^group\s+(\w+)$', caseSensitive: false).firstMatch(p);
-    if (group != null) return 'Groupe ${group.group(1)}';
+    if (group != null) return tr('Groupe {0}', [group.group(1)]);
     final day = RegExp(r'^(?:matchday|round|week)\s+(\d+)$', caseSensitive: false).firstMatch(p);
-    if (day != null) return 'Journée ${day.group(1)}';
+    if (day != null) return tr('Journée {0}', [day.group(1)]);
     final nth = RegExp(r'^(\d+)(?:st|nd|rd|th)\s+round$', caseSensitive: false).firstMatch(p);
-    if (nth != null) return '${nth.group(1)}e tour';
+    if (nth != null) return tr('{0}e tour', [nth.group(1)]);
     final agg = RegExp(r'^(.*)\s+wins?\s+(.+)\s+on aggregate$', caseSensitive: false).firstMatch(p);
-    if (agg != null) return '${agg.group(1)} qualifié (${agg.group(2)} cumulé)';
+    if (agg != null) return tr('{0} qualifié ({1} cumulé)', [agg.group(1), agg.group(2)]);
     final aggLead = RegExp(r'^aggregate[:\s]+(.+)$', caseSensitive: false).firstMatch(p);
-    if (aggLead != null) return 'Cumul ${aggLead.group(1)}';
+    if (aggLead != null) return tr('Cumul {0}', [aggLead.group(1)]);
     return p;
   }
 
@@ -346,17 +347,17 @@ class MatchSummary {
       case 'STATUS_FINAL_PENALTIES':
         return 'TAB';
       case 'STATUS_POSTPONED':
-        return 'Reporté';
+        return tr('Reporté');
       case 'STATUS_CANCELED':
-        return 'Annulé';
+        return tr('Annulé');
       case 'STATUS_ABANDONED':
-        return 'Arrêté';
+        return tr('Arrêté');
       case 'STATUS_SUSPENDED':
-        return 'Suspendu';
+        return tr('Suspendu');
       case 'STATUS_DELAYED':
-        return 'Retardé';
+        return tr('Retardé');
       case 'STATUS_END_OF_REGULATION':
-        return 'Fin TR';
+        return tr('Fin TR');
       case 'STATUS_SHOOTOUT':
         return 'TAB';
     }
@@ -546,7 +547,7 @@ class MatchDetail {
         timeline.add(const TimelineEvent(kind: TimelineKind.period, minute: 'MT', text: 'Mi-temps'));
         continue;
       } else if (type == 'end-regular-time') {
-        timeline.add(TimelineEvent(kind: TimelineKind.period, minute: minute, text: 'Fin du temps réglementaire'));
+        timeline.add(TimelineEvent(kind: TimelineKind.period, minute: minute, text: tr('Fin du temps réglementaire')));
         continue;
       }
       if (kind == null) continue;
@@ -613,10 +614,10 @@ class MatchDetail {
       final hs = statsFor(homeT), aws = statsFor(awayT);
       _statLabels.forEach((key, label) {
         if (hs.containsKey(key) && aws.containsKey(key)) {
-          stats.add(StatRow(label, hs[key]!, aws[key]!, percent: key == 'possessionPct'));
+          stats.add(StatRow(tr(label), hs[key]!, aws[key]!, percent: key == 'possessionPct'));
         }
       });
-      stats.removeWhere((r) => r.home == 0 && r.away == 0 && r.label != 'Cartons rouges' && r.label != 'Tirs');
+      stats.removeWhere((r) => r.home == 0 && r.away == 0 && r.label != tr('Cartons rouges') && r.label != tr('Tirs'));
     }
 
     // Lineups
@@ -739,19 +740,19 @@ class MatchDetail {
 String standingNoteFr(String text) {
   final t = text.toLowerCase();
   if (t.contains('champions league qualifying') || t.contains('champions league qualification')) {
-    return 'Qualifs Ligue des champions';
+    return tr('Qualifs Ligue des champions');
   }
-  if (t.contains('champions league')) return 'Ligue des champions';
-  if (t.contains('europa league qualifying')) return 'Qualifs Ligue Europa';
-  if (t.contains('europa league')) return 'Ligue Europa';
-  if (t.contains('conference league')) return 'Ligue Conférence';
-  if (t.contains('relegation playoff') || t.contains('relegation play-off')) return 'Barrage de relégation';
-  if (t.contains('relegation')) return 'Relégation';
-  if (t.contains('promotion playoff')) return 'Barrages de promotion';
-  if (t.contains('promotion')) return 'Promotion';
-  if (t.contains('knockout') || t.contains('round of 16')) return 'Phase à élimination directe';
-  if (t.contains('playoff') || t.contains('play-off')) return 'Barrages';
-  if (t.contains('next round') || t.contains('advance')) return 'Qualifié';
+  if (t.contains('champions league')) return tr('Ligue des champions');
+  if (t.contains('europa league qualifying')) return tr('Qualifs Ligue Europa');
+  if (t.contains('europa league')) return tr('Ligue Europa');
+  if (t.contains('conference league')) return tr('Ligue Conférence');
+  if (t.contains('relegation playoff') || t.contains('relegation play-off')) return tr('Barrage de relégation');
+  if (t.contains('relegation')) return tr('Relégation');
+  if (t.contains('promotion playoff')) return tr('Barrages de promotion');
+  if (t.contains('promotion')) return tr('Promotion');
+  if (t.contains('knockout') || t.contains('round of 16')) return tr('Phase à élimination directe');
+  if (t.contains('playoff') || t.contains('play-off')) return tr('Barrages');
+  if (t.contains('next round') || t.contains('advance')) return tr('Qualifié');
   return text;
 }
 
@@ -960,7 +961,10 @@ class PlayerProfile {
       stats: l(summary['statistics'])
           .map(m)
           .map(
-            (x) => PlayerStat(_statFr[s(x['displayName'])] ?? s(x['displayName']) ?? '', s(x['displayValue']) ?? '-'),
+            (x) => PlayerStat(
+              _statFr[s(x['displayName'])] != null ? tr(_statFr[s(x['displayName'])]!) : s(x['displayName']) ?? '',
+              s(x['displayValue']) ?? '-',
+            ),
           )
           .toList(),
       leagueSlug: s(m(j['league'])['slug']),

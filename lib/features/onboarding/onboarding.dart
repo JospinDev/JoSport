@@ -8,8 +8,10 @@ import '../../data/leagues.dart';
 import '../../data/models.dart';
 import '../../state/alert_prefs.dart';
 import '../../state/favorites.dart';
+import '../../state/language.dart';
 import '../../state/providers.dart';
 import '../../widgets/common.dart';
+import '../../core/i18n.dart';
 
 const onboardedKey = 'onboarding_done_v1';
 
@@ -86,7 +88,7 @@ class _OnboardingState extends ConsumerState<Onboarding> {
                   if (_page < 2)
                     TextButton(
                       onPressed: widget.onDone,
-                      child: const Text('Passer', style: TextStyle(color: AppColors.textDim)),
+                      child: Text(tr('Passer'), style: TextStyle(color: AppColors.textDim)),
                     ),
                 ],
               ),
@@ -180,22 +182,33 @@ class _Welcome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The language first: the guide restarts in the chosen one.
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final l in AppLang.values)
+                  Pill(label: '${langFlag(l)}  ${l.label}', selected: l == Lang.current, onTap: () => Language.set(l)),
+              ],
+            ),
+          ),
           const Spacer(),
           const LogoMark(size: 72),
           const SizedBox(height: 22),
-          const Text(
-            'Bienvenue sur JoSport',
+          Text(
+            tr('Bienvenue sur JoSport'),
             style: TextStyle(color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w900, height: 1.1),
           ),
           const SizedBox(height: 8),
-          const Text('Tout le foot au même endroit.', style: TextStyle(color: AppColors.textDim, fontSize: 15)),
+          Text(tr('Tout le foot au même endroit.'), style: TextStyle(color: AppColors.textDim, fontSize: 15)),
           const SizedBox(height: 30),
-          feature(Icons.sports_soccer_rounded, 'Scores en direct', 'Buts, compositions, stats et classements.'),
-          feature(Icons.play_circle_rounded, 'Résumés vidéo', 'Les résumés des matchs, dans l’app.'),
-          feature(Icons.confirmation_number_rounded, 'Pronos et coupons', 'Chaque jour, avec les résultats.'),
-          feature(Icons.notifications_active_rounded, 'Alertes', 'Coups d’envoi, buts et scores finaux.'),
+          feature(Icons.sports_soccer_rounded, tr('Scores en direct'), tr('Buts, compositions, stats et classements.')),
+          feature(Icons.play_circle_rounded, tr('Résumés vidéo'), tr('Les résumés des matchs, dans l’app.')),
+          feature(Icons.confirmation_number_rounded, tr('Pronos et coupons'), tr('Chaque jour, avec les résultats.')),
+          feature(Icons.notifications_active_rounded, tr('Alertes'), tr('Coups d’envoi, buts et scores finaux.')),
           const Spacer(),
-          _BigButton(label: 'Commencer', onTap: onNext),
+          _BigButton(label: tr('Commencer'), onTap: onNext),
         ],
       ),
     );
@@ -244,17 +257,17 @@ class _TeamsState extends ConsumerState<_Teams> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(24, 18, 24, 4),
           child: Text(
-            'Tes équipes',
+            tr('Tes équipes'),
             style: TextStyle(color: AppColors.text, fontSize: 26, fontWeight: FontWeight.w900),
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(24, 0, 24, 14),
           child: Text(
-            'Leurs matchs passent en premier et tu reçois leurs alertes.',
+            tr('Leurs matchs passent en premier et tu reçois leurs alertes.'),
             style: TextStyle(color: AppColors.textDim, fontSize: 14),
           ),
         ),
@@ -276,8 +289,8 @@ class _TeamsState extends ConsumerState<_Teams> {
           child: table.hasError && !table.hasValue
               ? MessageView(
                   icon: Icons.wifi_off_rounded,
-                  title: 'Pas de connexion',
-                  action: 'Réessayer',
+                  title: tr('Pas de connexion'),
+                  action: tr('Réessayer'),
                   onAction: () => ref.invalidate(standingsProvider(_slug)),
                 )
               : !table.hasValue
@@ -310,11 +323,11 @@ class _TeamsState extends ConsumerState<_Teams> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
-                    favorites.length == 1 ? '1 équipe choisie' : '${favorites.length} équipes choisies',
+                    favorites.length == 1 ? tr('1 équipe choisie') : tr('{0} équipes choisies', [favorites.length]),
                     style: const TextStyle(color: AppColors.accent, fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
-              _BigButton(label: favorites.isEmpty ? 'Plus tard' : 'Continuer', onTap: widget.onNext),
+              _BigButton(label: favorites.isEmpty ? tr('Plus tard') : tr('Continuer'), onTap: widget.onNext),
             ],
           ),
         ),
@@ -397,24 +410,24 @@ class _Alerts extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Ne rate rien',
+          Text(
+            tr('Ne rate rien'),
             style: TextStyle(color: AppColors.text, fontSize: 26, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Choisis tes alertes. Tu peux les changer plus tard.',
+          Text(
+            tr('Choisis tes alertes. Tu peux les changer plus tard.'),
             style: TextStyle(color: AppColors.textDim, fontSize: 14),
           ),
           const SizedBox(height: 18),
-          toggle(Icons.alarm_rounded, 'Coups d’envoi', s.kickoff, (v) => s.copyWith(kickoff: v)),
-          toggle(Icons.sports_soccer_rounded, 'Buts et résultats', s.goals, (v) => s.copyWith(goals: v)),
-          toggle(Icons.live_tv_rounded, 'Directs gratuits', s.lives, (v) => s.copyWith(lives: v)),
-          toggle(Icons.insights_rounded, 'Pronos du jour', s.picks, (v) => s.copyWith(picks: v)),
-          toggle(Icons.confirmation_number_rounded, 'Coupons', s.coupons, (v) => s.copyWith(coupons: v)),
+          toggle(Icons.alarm_rounded, tr('Coups d’envoi'), s.kickoff, (v) => s.copyWith(kickoff: v)),
+          toggle(Icons.sports_soccer_rounded, tr('Buts et résultats'), s.goals, (v) => s.copyWith(goals: v)),
+          toggle(Icons.live_tv_rounded, tr('Directs gratuits'), s.lives, (v) => s.copyWith(lives: v)),
+          toggle(Icons.insights_rounded, tr('Pronos du jour'), s.picks, (v) => s.copyWith(picks: v)),
+          toggle(Icons.confirmation_number_rounded, tr('Coupons'), s.coupons, (v) => s.copyWith(coupons: v)),
           const Spacer(),
           _BigButton(
-            label: 'Activer les alertes',
+            label: tr('Activer les alertes'),
             onTap: () async {
               await ref.read(prefsProvider).setBool('alerts_permission_asked_v1', true);
               await Notifications.requestPermission();
@@ -428,7 +441,7 @@ class _Alerts extends ConsumerWidget {
                 await ref.read(prefsProvider).setBool('alerts_permission_asked_v1', true);
                 onDone();
               },
-              child: const Text('Pas maintenant', style: TextStyle(color: AppColors.textDim)),
+              child: Text(tr('Pas maintenant'), style: TextStyle(color: AppColors.textDim)),
             ),
           ),
         ],

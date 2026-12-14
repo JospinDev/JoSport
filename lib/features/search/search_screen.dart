@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/common.dart';
+import '../../core/i18n.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -54,7 +55,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (v) => setState(() => _query = v.trim()),
             decoration: InputDecoration(
-              hintText: 'Équipe, joueur…',
+              hintText: tr('Équipe, joueur…'),
               prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textDim),
               suffixIcon: _controller.text.isEmpty
                   ? null
@@ -72,7 +73,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const SectionTitle('Recherches populaires', padding: EdgeInsets.fromLTRB(4, 8, 4, 12)),
+        SectionTitle(tr('Recherches populaires'), padding: EdgeInsets.fromLTRB(4, 8, 4, 12)),
         Wrap(
           spacing: 8,
           runSpacing: 10,
@@ -92,8 +93,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (results.isEmpty) {
           return MessageView(
             icon: Icons.search_off_rounded,
-            title: 'Aucun résultat',
-            message: 'Essaie un autre nom pour « $_query ».',
+            title: tr('Aucun résultat'),
+            message: tr('Essaie un autre nom pour « {0} ».', [_query]),
           );
         }
         final teams = results.where((r) => r.kind == SearchKind.team).toList();
@@ -102,14 +103,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
             if (teams.isNotEmpty) ...[
-              const SectionTitle('Équipes', padding: EdgeInsets.fromLTRB(4, 16, 4, 8)),
+              SectionTitle(tr('Équipes'), padding: EdgeInsets.fromLTRB(4, 16, 4, 8)),
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [for (final t in teams) _ResultTile(result: t)]),
               ),
             ],
             if (players.isNotEmpty) ...[
-              const SectionTitle('Joueurs', padding: EdgeInsets.fromLTRB(4, 16, 4, 8)),
+              SectionTitle(tr('Joueurs'), padding: EdgeInsets.fromLTRB(4, 16, 4, 8)),
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [for (final p in players) _ResultTile(result: p)]),

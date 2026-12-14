@@ -62,7 +62,7 @@ class JoSportWidget : AppWidgetProvider() {
                     if (m.optString("s") == "post" && now - t > 4 * HOUR) continue
                     if (m.optString("s") == "pre" && t - now > 20 * MINUTE) continue
                     try {
-                        update(m, JSONObject(get("$SITE/all/scoreboard/${m.getString("id")}")))
+                        update(m, JSONObject(get("$SITE/all/scoreboard/${m.getString("id")}")), data.optString("lang", "fr"))
                     } catch (_: Exception) {
                         // Offline: keep the last score.
                     }
@@ -132,15 +132,28 @@ class JoSportWidget : AppWidgetProvider() {
             }
         }
 
-        private fun update(m: JSONObject, e: JSONObject) {
+        /** The widget's few words in the app's language ("fr", "en" or "es"). */
+        private fun t(lang: String, fr: String, en: String, es: String) = when (lang) {
+            "en" -> en
+            "es" -> es
+            else -> fr
+        }
+
+        private fun locale(lang: String): Locale = when (lang) {
+            "en" -> Locale.UK
+            "es" -> Locale("es", "ES")
+            else -> Locale.FRANCE
+        }
+
+        private fun update(m: JSONObject, e: JSONObject, lang: String) {
             val comp = e.optJSONArray("competitions")?.optJSONObject(0) ?: return
             val type = (comp.optJSONObject("status") ?: e.optJSONObject("status"))?.optJSONObject("type") ?: return
             m.put("s", type.optString("state", m.optString("s")))
             val name = type.optString("name")
             m.put(
                 "c", when {
-                    name.contains("POSTPONED") || name.contains("CANCELED") -> "Reporté"
-                    type.optString("state") == "post" -> "FIN"
+                    name.contains("POSTPONED") || name.contains("CANCELED") -> t(lang, "Reporté", "Postponed", "Aplazado")
+                    type.optString("state") == "post" -> t(lang, "FIN", "FT", "FIN")
                     type.optString("state") == "in" -> type.optString("shortDetail")
                     else -> ""
                 }
@@ -155,6 +168,7 @@ class JoSportWidget : AppWidgetProvider() {
         }
 
         private fun render(c: Context, data: JSONObject) {
+            val lang = data.optString("lang", "fr")
             val manager = AppWidgetManager.getInstance(c)
             val ids = manager.getAppWidgetIds(ComponentName(c, JoSportWidget::class.java))
             if (ids.isEmpty()) return
@@ -163,7 +177,7 @@ class JoSportWidget : AppWidgetProvider() {
             val fetched = data.optLong("fetched", data.optLong("stamp"))
             views.setTextViewText(
                 R.id.widget_time,
-                if (fetched > 0) SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(fetched)) else "",
+                if (fetched > 0) SimpleDateFormat("HH:mm", locale(lang)).format(Date(fetched)) else "",
             )
             views.setOnClickPendingIntent(R.id.widget_refresh, refreshIntent(c))
             views.setOnClickPendingIntent(R.id.widget_title, open(c, null, 0))
@@ -172,26 +186,30 @@ class JoSportWidget : AppWidgetProvider() {
             views.removeAllViews(R.id.widget_rows)
             val count = minOf(matches.length(), MAX_ROWS)
             views.setViewVisibility(R.id.widget_empty, if (count == 0) View.VISIBLE else View.GONE)
+            views.setTextViewText(
+                R.id.widget_empty,
+                t(lang, "Ouvre JoSport pour charger tes matchs", "Open JoSport to load your matches", "Abre JoSport para cargar tus partidos"),
+            )
             views.setOnClickPendingIntent(R.id.widget_empty, open(c, null, 0))
-            for (i in 0 until count) views.addView(R.id.widget_rows, row(c, matches.getJSONObject(i), i + 1))
+            for (i in 0 until count) views.addView(R.id.widget_rows, row(c, matches.getJSONObject(i), i + 1, lang))
             manager.updateAppWidget(ids, views)
         }
 
-        private fun row(c: Context, m: JSONObject, index: Int): RemoteViews {
+        private fun row(c: Context, m: JSONObject, index: Int, lang: String): RemoteViews {
             val r = RemoteViews(c.packageName, R.layout.widget_row)
             val state = m.optString("s")
             r.setTextViewText(R.id.row_home, m.optString("h"))
             r.setTextViewText(R.id.row_away, m.optString("a"))
-            val day = SimpleDateFormat("EEE d", Locale.FRANCE).format(Date(m.optLong("t")))
-            val today = SimpleDateFormat("EEE d", Locale.FRANCE).format(Date())
+            val day = SimpleDateFormat("EEE d", locale(lang)).format(Date(m.optLong("t")))
+            val today = SimpleDateFormat("EEE d", locale(lang)).format(Date())
             if (state == "pre") {
-                r.setTextViewText(R.id.row_center, SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(m.optLong("t"))))
+                r.setTextViewText(R.id.row_center, SimpleDateFormat("HH:mm", locale(lang)).format(Date(m.optLong("t"))))
                 r.setTextColor(R.id.row_center, Color.parseColor("#00E58F"))
-                r.setTextViewText(R.id.row_status, if (day == today) "Aujourd’hui" else day)
+                r.setTextViewText(R.id.row_status, if (day == today) t(lang, "Aujourd’hui", "Today", "Hoy") else day)
             } else {
                 r.setTextViewText(R.id.row_center, "${m.optString("hs", "0")} - ${m.optString("as", "0")}")
                 r.setTextColor(R.id.row_center, Color.parseColor(if (state == "in") "#FF3D5A" else "#F2F5FA"))
-                r.setTextViewText(R.id.row_status, m.optString("c").ifEmpty { if (state == "post") "FIN" else "" })
+                r.setTextViewText(R.id.row_status, m.optString("c").ifEmpty { if (state == "post") t(lang, "FIN", "FT", "FIN") else "" })
             }
             r.setTextColor(R.id.row_status, Color.parseColor(if (state == "in") "#FF3D5A" else "#8A94A8"))
             logo(c, m.optString("hl"))?.let { r.setImageViewBitmap(R.id.row_home_logo, it) }

@@ -9,6 +9,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../app/theme.dart';
 import '../../core/links.dart';
+import '../../core/i18n.dart';
 
 /// Origin sent to YouTube. Embedded players in apps must identify themselves with
 /// an https:// + package name Referer, otherwise YouTube refuses to play (error 152/153).
@@ -92,7 +93,7 @@ class _YoutubeEmbedState extends State<YoutubeEmbed> {
       };
       if (code != null) {
         _slowTimer?.cancel();
-        _web.loadHtmlString('<html><body style="background:#000"></body></html>', baseUrl: '$_origin/');
+        _web.loadHtmlString(tr('<html><body style="background:#000"></body></html>'), baseUrl: '$_origin/');
         _fail(code);
       }
     } catch (_) {
@@ -201,13 +202,13 @@ class _YoutubeEmbedState extends State<YoutubeEmbed> {
                   ),
                   if (_slow) ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'Connexion lente à YouTube, le lecteur se charge…',
+                    Text(
+                      tr('Connexion lente à YouTube, le lecteur se charge…'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 10),
-                    YoutubeButton(url: widget.watchUrl, compact: true, label: 'Ouvrir dans YouTube'),
+                    YoutubeButton(url: widget.watchUrl, compact: true, label: tr('Ouvrir dans YouTube')),
                   ],
                 ],
               ),
@@ -234,10 +235,15 @@ class _YoutubeEmbedState extends State<YoutubeEmbed> {
               children: [
                 Text(
                   blocked
-                      ? 'Cette vidéo se regarde uniquement sur YouTube (choix de la chaîne ou droits de diffusion dans ton pays).'
+                      ? tr(
+                          'Cette vidéo se regarde uniquement sur YouTube (choix de la chaîne ou droits de diffusion dans ton pays).',
+                        )
                       : _error == 100
-                      ? 'Vidéo privée ou retirée par la chaîne.'
-                      : 'Lecture impossible dans l’app pour le moment (code ${_error ?? '?'}${_diag.isEmpty ? '' : ' · $_diag'}).',
+                      ? tr('Vidéo privée ou retirée par la chaîne.')
+                      : tr('Lecture impossible dans l’app pour le moment (code {0}{1}).', [
+                          _error ?? '?',
+                          _diag.isEmpty ? '' : ' · $_diag',
+                        ]),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
@@ -255,7 +261,7 @@ class _YoutubeEmbedState extends State<YoutubeEmbed> {
                           });
                           _load();
                         },
-                        child: const Text('Réessayer'),
+                        child: Text(tr('Réessayer')),
                       ),
                       const SizedBox(width: 10),
                     ],
@@ -315,10 +321,10 @@ class YoutubeLogo extends StatelessWidget {
 
 /// "Regarder sur YouTube" button with the YouTube mark.
 class YoutubeButton extends StatelessWidget {
-  const YoutubeButton({super.key, required this.url, this.compact = false, this.label = 'Regarder sur YouTube'});
+  const YoutubeButton({super.key, required this.url, this.compact = false, this.label});
   final String url;
   final bool compact;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -336,7 +342,7 @@ class YoutubeButton extends StatelessWidget {
               YoutubeLogo(height: compact ? 16 : 20),
               SizedBox(width: compact ? 8 : 10),
               Text(
-                label,
+                label ?? tr('Regarder sur YouTube'),
                 style: TextStyle(
                   color: const Color(0xFF0F0F0F),
                   fontWeight: FontWeight.w800,

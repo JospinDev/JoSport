@@ -8,6 +8,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../match/match_tabs.dart';
 import 'predictions_screen.dart';
+import '../../core/i18n.dart';
 
 /// "Prono" tab of a match not started yet: every market with its probability, and the analysis behind it.
 class PredictionTab extends ConsumerWidget {
@@ -34,14 +35,14 @@ class PredictionTab extends ConsumerWidget {
       name: 'prono',
       children: [
         if (p.basis == PredictionBasis.form)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: _Note(
               icon: Icons.warning_amber_rounded,
               color: AppColors.yellow,
-              text:
-                  'Pas de classement ni de cotes pour ce match : ce prono ne repose que sur la forme récente, '
-                  'il est peu fiable.',
+              text: tr(
+                'Pas de classement ni de cotes pour ce match : ce prono ne repose que sur la forme récente, il est peu fiable.',
+              ),
             ),
           ),
         // ---- The pick ----
@@ -53,8 +54,8 @@ class PredictionTab extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'NOTRE PRONO',
+                    Text(
+                      tr('NOTRE PRONO'),
                       style: TextStyle(
                         color: AppColors.textDim,
                         fontSize: 11,
@@ -70,16 +71,21 @@ class PredictionTab extends ConsumerWidget {
                 Text(p.main.label, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
                 Text(
-                  '${pct(p.main.p)} de chances${p.main.odds != null ? ' · cote ${oddsFr(p.main.odds!)}' : ''}',
+                  tr('{0} de chances{1}', [
+                    pct(p.main.p),
+                    p.main.odds != null ? tr(' · cote {0}', [oddsFr(p.main.odds!)]) : '',
+                  ]),
                   style: TextStyle(color: confidenceColor(p.confidence), fontWeight: FontWeight.w800, fontSize: 14),
                 ),
                 const SizedBox(height: 14),
                 const Divider(height: 1),
                 const SizedBox(height: 12),
-                PickLine(title: 'Le plus sûr', pick: p.safest, color: AppColors.win),
+                PickLine(title: tr('Le plus sûr'), pick: p.safest, color: AppColors.win),
                 const SizedBox(height: 8),
                 Text(
-                  'Score le plus probable : ${p.scores.map((s) => '${s.$1}-${s.$2} (${pct(s.$3)})').join(' · ')}',
+                  tr('Score le plus probable : {0}', [
+                    p.scores.map((s) => '${s.$1}-${s.$2} (${pct(s.$3)})').join(' · '),
+                  ]),
                   style: const TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.35),
                 ),
               ],
@@ -88,7 +94,7 @@ class PredictionTab extends ConsumerWidget {
         ),
 
         // ---- 1 N 2 ----
-        const SectionTitle('Résultat du match', padding: section),
+        SectionTitle(tr('Résultat du match'), padding: section),
         Card(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -101,8 +107,14 @@ class PredictionTab extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6, bottom: 8),
                     child: Text(
-                      'Stats seules : ${m.home.team.short} ${pct(p.modelHome)}, ${m.away.team.short} '
-                      '${pct(p.modelAway)} · Bookmaker : ${pct(p.marketHome!)} et ${pct(p.marketAway!)}.',
+                      tr('Stats seules : {0} {1}, {2} {3} · Bookmaker : {4} et {5}.', [
+                        m.home.team.short,
+                        pct(p.modelHome),
+                        m.away.team.short,
+                        pct(p.modelAway),
+                        pct(p.marketHome!),
+                        pct(p.marketAway!),
+                      ]),
                       style: const TextStyle(color: AppColors.textFaint, fontSize: 12, height: 1.35),
                     ),
                   ),
@@ -112,7 +124,7 @@ class PredictionTab extends ConsumerWidget {
         ),
 
         // ---- Goals ----
-        const SectionTitle('Buts', padding: section),
+        SectionTitle(tr('Buts'), padding: section),
         Card(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
@@ -122,8 +134,7 @@ class PredictionTab extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 6, bottom: 8),
                   child: Text(
-                    'Buts attendus : ${p.xgHome.toStringAsFixed(1).replaceAll('.', ',')} – '
-                    '${p.xgAway.toStringAsFixed(1).replaceAll('.', ',')}',
+                    tr('Buts attendus : {0} – {1}', [decimal(p.xgHome, 1), decimal(p.xgAway, 1)]),
                     style: const TextStyle(color: AppColors.textFaint, fontSize: 12),
                   ),
                 ),
@@ -133,7 +144,7 @@ class PredictionTab extends ConsumerWidget {
         ),
 
         // ---- Why ----
-        const SectionTitle('Analyse', padding: section),
+        SectionTitle(tr('Analyse'), padding: section),
         Card(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -167,12 +178,12 @@ class PredictionTab extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const _Note(
+        _Note(
           icon: Icons.info_outline_rounded,
           color: AppColors.textFaint,
-          text:
-              'Probabilités calculées avec le classement, les buts, la forme, les confrontations et les cotes '
-              'du marché. Aucun prono n’est garanti : ne mise que ce que tu peux te permettre de perdre.',
+          text: tr(
+            'Probabilités calculées avec le classement, les buts, la forme, les confrontations et les cotes du marché. Aucun prono n’est garanti : ne mise que ce que tu peux te permettre de perdre.',
+          ),
         ),
       ],
     );

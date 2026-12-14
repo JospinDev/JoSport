@@ -13,6 +13,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../videos/video_card.dart';
 import '../videos/youtube_embed.dart';
+import '../../core/i18n.dart';
 
 /// "Direct" hub: matches being played now (live data) and official live / full-match videos.
 class LiveScreen extends ConsumerStatefulWidget {
@@ -59,7 +60,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     final related = [...lives.map((l) => l.video), ...fullMatches];
 
     return Scaffold(
-      appBar: AppBar(title: const Row(children: [LiveDot(), SizedBox(width: 10), Text('Direct')])),
+      appBar: AppBar(title: Row(children: [LiveDot(), SizedBox(width: 10), Text(tr('Direct'))])),
       body: RefreshIndicator(
         color: AppColors.accent,
         onRefresh: _refresh,
@@ -68,7 +69,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
           children: [
             // ---- Official free streams on air: the first thing to see ----
             if (onAir.isNotEmpty) ...[
-              const SectionTitle('Regarder maintenant · gratuit', padding: EdgeInsets.fromLTRB(4, 8, 4, 12)),
+              SectionTitle(tr('Regarder maintenant · gratuit'), padding: EdgeInsets.fromLTRB(4, 8, 4, 12)),
               for (final l in onAir) ...[
                 VideoRow(
                   video: l.video,
@@ -92,18 +93,18 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   ..sort((a, b) => a.date.compareTo(b.date));
                 return [
                   SectionTitle(
-                    live.isEmpty ? 'Matchs en cours' : 'Matchs en cours · ${live.length}',
+                    live.isEmpty ? tr('Matchs en cours') : tr('Matchs en cours · {0}', [live.length]),
                     padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
                   ),
                   if (live.isEmpty)
-                    const _EmptyCard(
+                    _EmptyCard(
                       icon: Icons.sports_soccer_rounded,
-                      text: 'Aucun match en cours pour le moment. Les scores se mettent à jour tout seuls.',
+                      text: tr('Aucun match en cours pour le moment. Les scores se mettent à jour tout seuls.'),
                     )
                   else
                     for (final m in live) ...[LiveMatchCard(match: m), const SizedBox(height: 12)],
                   if (next.isNotEmpty) ...[
-                    const SectionTitle('Prochains coups d’envoi', padding: EdgeInsets.fromLTRB(4, 18, 4, 10)),
+                    SectionTitle(tr('Prochains coups d’envoi'), padding: EdgeInsets.fromLTRB(4, 18, 4, 10)),
                     Card(
                       child: Column(
                         children: [
@@ -120,22 +121,22 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
             ),
 
             // ---- Official live streams: on air, scheduled, replays ----
-            const SectionTitle('Directs officiels gratuits', padding: EdgeInsets.fromLTRB(4, 26, 4, 6)),
-            const Padding(
+            SectionTitle(tr('Directs officiels gratuits'), padding: EdgeInsets.fromLTRB(4, 26, 4, 6)),
+            Padding(
               padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
               child: Text(
-                'Matchs diffusés en entier, en direct et gratuitement par les chaînes officielles (ISL, J.League, '
-                'A-Leagues, Bundesliga, CAF, UEFA, CONMEBOL…), annoncés à l’avance. Selon ton pays, certains '
-                'peuvent être bloqués par la chaîne.',
+                tr(
+                  'Matchs diffusés en entier, en direct et gratuitement par les chaînes officielles (ISL, J.League, A-Leagues, Bundesliga, CAF, UEFA, CONMEBOL…), annoncés à l’avance. Selon ton pays, certains peuvent être bloqués par la chaîne.',
+                ),
                 style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.35),
               ),
             ),
             if (livesAsync.isLoading && lives.isEmpty)
               const ShimmerList(count: 2, itemHeight: 84, shrinkWrap: true)
             else if (lives.isEmpty)
-              const _EmptyCard(
+              _EmptyCard(
                 icon: Icons.videocam_off_outlined,
-                text: 'Aucun direct officiel annoncé pour le moment. Regarde les matchs complets ci-dessous.',
+                text: tr('Aucun direct officiel annoncé pour le moment. Regarde les matchs complets ci-dessous.'),
               )
             else
               for (final l in later) ...[
@@ -150,7 +151,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
             // ---- Official full matches ----
             if (fullMatches.isNotEmpty) ...[
-              const SectionTitle('Matchs complets officiels', padding: EdgeInsets.fromLTRB(4, 22, 4, 12)),
+              SectionTitle(tr('Matchs complets officiels'), padding: EdgeInsets.fromLTRB(4, 22, 4, 12)),
               SizedBox(
                 height: 236,
                 child: ListView.separated(
@@ -166,11 +167,11 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
             ],
 
             // ---- Official channels ----
-            const SectionTitle('Chaînes officielles', padding: EdgeInsets.fromLTRB(4, 22, 4, 6)),
-            const Padding(
+            SectionTitle(tr('Chaînes officielles'), padding: EdgeInsets.fromLTRB(4, 22, 4, 6)),
+            Padding(
               padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
               child: Text(
-                'Ouvre la page « En direct » de la chaîne dans YouTube.',
+                tr('Ouvre la page « En direct » de la chaîne dans YouTube.'),
                 style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
               ),
             ),
@@ -190,9 +191,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
               ],
             ),
             const SizedBox(height: 22),
-            const Text(
-              'JoSport ne diffuse que des contenus officiels. Les droits TV des matchs appartiennent aux diffuseurs '
-              'de chaque pays : la carte « Où regarder » de chaque match indique les diffuseurs connus.',
+            Text(
+              tr(
+                'JoSport ne diffuse que des contenus officiels. Les droits TV des matchs appartiennent aux diffuseurs de chaque pays : la carte « Où regarder » de chaque match indique les diffuseurs connus.',
+              ),
               style: TextStyle(color: AppColors.textFaint, fontSize: 11.5, height: 1.4),
             ),
           ],
@@ -207,12 +209,14 @@ String _liveSubtitle(OfficialLive l) {
   final v = l.video;
   final m = l.match;
   return switch (l.state) {
-    LiveStreamState.onAir => '${v.channel} · en direct${m != null ? ' · ${m.statusLabel}' : ''}',
+    LiveStreamState.onAir => tr('{0} · en direct{1}', [v.channel, m != null ? ' · ${m.statusLabel}' : '']),
     LiveStreamState.upcoming =>
-      m == null ? '${v.channel} · direct programmé' : '${v.channel} · coup d’envoi ${_kickoff(m.date)}',
+      m == null
+          ? tr('{0} · direct programmé', [v.channel])
+          : tr('{0} · coup d’envoi {1}', [v.channel, _kickoff(m.date)]),
     LiveStreamState.replay =>
       m != null && m.home.score != null
-          ? '${v.channel} · terminé ${m.home.score}-${m.away.score} · ${timeAgo(m.date)}'
+          ? tr('{0} · terminé {1}-{2} · {3}', [v.channel, m.home.score, m.away.score, timeAgo(m.date)])
           : '${v.channel} · ${timeAgo(v.published)}',
   };
 }
@@ -220,11 +224,11 @@ String _liveSubtitle(OfficialLive l) {
 String _kickoff(DateTime d) {
   final now = DateTime.now();
   final days = dayOnly(d).difference(dayOnly(now)).inDays;
-  final hour = DateFormat.Hm('fr_FR').format(d);
+  final hour = DateFormat.Hm(Lang.date).format(d);
   return switch (days) {
-    0 => 'aujourd’hui à $hour',
-    1 => 'demain à $hour',
-    _ => '${DateFormat('EEE d MMM', 'fr_FR').format(d)} à $hour',
+    0 => tr('aujourd’hui à {0}', [hour]),
+    1 => tr('demain à {0}', [hour]),
+    _ => '${DateFormat(tr('EEE d MMM'), Lang.date).format(d)} à $hour',
   };
 }
 
@@ -270,7 +274,7 @@ class _KickoffRow extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(8)),
-              child: Text(DateFormat.Hm('fr_FR').format(match.date), style: scoreStyle(13)),
+              child: Text(DateFormat.Hm(Lang.date).format(match.date), style: scoreStyle(13)),
             ),
             const SizedBox(width: 12),
             TeamLogo(match.home.team.logo, size: 20),
@@ -378,7 +382,7 @@ class LiveMatchCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Dernier but : ${lastGoal.player} ${lastGoal.minute}',
+                      tr('Dernier but : {0} {1}', [lastGoal.player, lastGoal.minute]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.textDim, fontSize: 12.5, fontWeight: FontWeight.w600),

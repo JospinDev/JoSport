@@ -10,6 +10,7 @@ import '../../data/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../../core/links.dart';
+import '../../core/i18n.dart';
 
 const _posFr = {'Goalkeeper': 'Gardien', 'Defender': 'Défenseur', 'Midfielder': 'Milieu', 'Forward': 'Attaquant'};
 
@@ -18,8 +19,8 @@ String _statsTitle(String? raw, String? leagueSlug) {
   final rest = (raw ?? '').replaceAll(RegExp(r'\s*\bStat(istic)?s\b\s*', caseSensitive: false), ' ').trim();
   final league = leagueBySlug(leagueSlug)?.name;
   final season = RegExp(r'\d{4}(-\d{2,4})?').firstMatch(rest)?.group(0);
-  if (league != null) return 'Statistiques · ${season != null ? '$season ' : ''}$league';
-  return rest.isEmpty ? 'Statistiques de la saison' : 'Statistiques · $rest';
+  if (league != null) return tr('Statistiques · {0}{1}', [season != null ? '$season ' : '', league]);
+  return rest.isEmpty ? tr('Statistiques de la saison') : tr('Statistiques · {0}', [rest]);
 }
 
 /// ESPN gives "D/M/YYYY" (Mbappé: "20/12/1998"): show "20 décembre 1998".
@@ -27,7 +28,7 @@ String _birthFr(String raw) {
   final mt = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$').firstMatch(raw.trim());
   if (mt == null) return raw;
   final date = DateTime(int.parse(mt.group(3)!), int.parse(mt.group(2)!), int.parse(mt.group(1)!));
-  return DateFormat('d MMMM y', 'fr_FR').format(date);
+  return DateFormat(tr('d MMMM y'), Lang.date).format(date);
 }
 
 class PlayerScreen extends ConsumerWidget {
@@ -63,12 +64,12 @@ class _PlayerBody extends StatelessWidget {
     final p = player;
     final top = MediaQuery.paddingOf(context).top;
     final facts = <(String, String)>[
-      if (p.position != null) ('Poste', _posFr[p.position] ?? p.position!),
-      if (p.jersey != null) ('Numéro', p.jersey!),
-      if (p.age != null) ('Âge', '${p.age} ans'),
-      if (p.birthDate != null) ('Naissance', _birthFr(p.birthDate!)),
-      if (p.heightCm != null) ('Taille', '${p.heightCm} cm'),
-      if (p.weightKg != null) ('Poids', '${p.weightKg} kg'),
+      if (p.position != null) (tr('Poste'), _posFr[p.position] ?? p.position!),
+      if (p.jersey != null) (tr('Numéro'), p.jersey!),
+      if (p.age != null) (tr('Âge'), '${p.age} ans'),
+      if (p.birthDate != null) (tr('Naissance'), _birthFr(p.birthDate!)),
+      if (p.heightCm != null) (tr('Taille'), '${p.heightCm} cm'),
+      if (p.weightKg != null) (tr('Poids'), '${p.weightKg} kg'),
     ];
     return ListView(
       padding: EdgeInsets.zero,
@@ -141,7 +142,7 @@ class _PlayerBody extends StatelessWidget {
           ),
         ],
         if (facts.isNotEmpty) ...[
-          const SectionTitle('Profil'),
+          SectionTitle(tr('Profil')),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Card(
@@ -169,9 +170,9 @@ class _PlayerBody extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () => openUrl(context, youtubeSearch('${p.name} goals skills')),
+            onPressed: () => openUrl(context, youtubeSearch(tr('{0} goals skills', [p.name]))),
             icon: const Icon(Icons.play_circle_outline_rounded),
-            label: const Text('Voir ses vidéos sur YouTube'),
+            label: Text(tr('Voir ses vidéos sur YouTube')),
           ),
         ),
       ],

@@ -2,15 +2,18 @@ import 'alerts.dart';
 import 'leagues.dart';
 import 'models.dart';
 import 'prediction.dart';
+import '../core/i18n.dart';
 
 enum CouponKind {
   safe('Sûr', 'Les paris les plus probables'),
   balanced('Équilibré', 'Bonnes chances, meilleure cote'),
   bold('Audacieux', 'Grosse cote, plus de risque');
 
-  const CouponKind(this.label, this.tagline);
-  final String label;
-  final String tagline;
+  const CouponKind(this._label, this._tagline);
+  final String _label;
+  final String _tagline;
+  String get label => tr(_label);
+  String get tagline => tr(_tagline);
 }
 
 enum LegResult { pending, won, lost, void_ }
@@ -245,9 +248,9 @@ Alert couponAlert(Coupon c) {
   return Alert(
     'coupon:${c.id}',
     AlertKind.coupons,
-    won ? '✅ Coupon ${c.kind.label} gagné · cote ${oddsText(c)}' : '❌ Coupon ${c.kind.label} perdu',
+    won ? tr('✅ Coupon {0} gagné · cote {1}', [c.kind.label, oddsText(c)]) : tr('❌ Coupon {0} perdu', [c.kind.label]),
     won
-        ? '${c.legs.length} paris sur ${c.legs.length} passés'
+        ? tr('{0} paris sur {1} passés', [c.legs.length, c.legs.length])
         : lostLeg == null
         ? ''
         : '${lostLeg.home} – ${lostLeg.away} ${lostLeg.score ?? ''} : ${lostLeg.label}',
@@ -327,8 +330,10 @@ Alert? weekAlert(List<Coupon> coupons, DateTime now) {
   return Alert(
     'couponweek:${dayKey(start)}',
     AlertKind.coupons,
-    'Ta semaine JoSport : ${s.won} coupon${s.won > 1 ? 's' : ''} gagné${s.won > 1 ? 's' : ''} sur ${s.settled}',
-    'Gain simulé (${fbu(couponStake, sign: false)} par coupon) : ${fbu(s.gain)}',
+    s.won > 1
+        ? tr('Ta semaine JoSport : {0} coupons gagnés sur {1}', [s.won, s.settled])
+        : tr('Ta semaine JoSport : {0} coupon gagné sur {1}', [s.won, s.settled]),
+    tr('Gain simulé ({0} par coupon) : {1}', [fbu(couponStake, sign: false), fbu(s.gain)]),
     route: '/coupons',
   );
 }

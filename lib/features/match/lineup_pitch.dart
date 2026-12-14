@@ -6,6 +6,7 @@ import '../../data/formation.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
 import 'match_tabs.dart';
+import '../../core/i18n.dart';
 
 class LineupView extends StatelessWidget {
   const LineupView({super.key, required this.detail});
@@ -38,7 +39,7 @@ class LineupView extends StatelessWidget {
         for (final (lu, logo) in [(home, m.home.team.logo), (away, m.away.team.logo)])
           if (lu != null) ...[
             SectionTitle(
-              canDraw ? 'Remplaçants · ${lu.team.name}' : 'Composition · ${lu.team.name}',
+              canDraw ? tr('Remplaçants · {0}', [lu.team.name]) : tr('Composition · {0}', [lu.team.name]),
               padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
             ),
             Card(

@@ -14,6 +14,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/match_tile.dart';
 import '../live/live_screen.dart';
+import '../../core/i18n.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -78,7 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 IconButton(onPressed: _pickDate, icon: const Icon(Icons.calendar_month_rounded)),
                 IconButton(onPressed: () => context.push('/search'), icon: const Icon(Icons.search_rounded)),
                 IconButton(
-                  tooltip: 'Paramètres',
+                  tooltip: tr('Paramètres'),
                   onPressed: () => context.push('/settings'),
                   icon: const Icon(Icons.settings_outlined),
                 ),
@@ -101,13 +102,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         children: [
                           Pill(
-                            label: 'Tous les matchs',
+                            label: tr('Tous les matchs'),
                             selected: !_liveOnly,
                             onTap: () => setState(() => _liveOnly = false),
                           ),
                           const SizedBox(width: 8),
                           Pill(
-                            label: liveCount > 0 ? 'En direct · $liveCount' : 'En direct',
+                            label: liveCount > 0 ? tr('En direct · {0}', [liveCount]) : tr('En direct'),
                             selected: _liveOnly,
                             color: AppColors.live,
                             icon: liveCount > 0 ? const LiveDot(size: 6) : null,
@@ -129,9 +130,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   hasScrollBody: false,
                   child: MessageView(
                     icon: Icons.wifi_off_rounded,
-                    title: 'Impossible de charger les matchs',
+                    title: tr('Impossible de charger les matchs'),
                     message: e.toString(),
-                    action: 'Réessayer',
+                    action: tr('Réessayer'),
                     onAction: () => ref.invalidate(matchesOfDayProvider(_day)),
                   ),
                 ),
@@ -153,9 +154,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           hasScrollBody: false,
           child: MessageView(
             icon: _liveOnly ? Icons.live_tv_rounded : Icons.event_busy_rounded,
-            title: _liveOnly ? 'Aucun match en direct' : 'Aucun match ce jour',
-            message: _liveOnly ? 'Reviens plus tard ou regarde le programme du jour.' : 'Choisis une autre date.',
-            action: _liveOnly ? 'Voir tous les matchs' : null,
+            title: _liveOnly ? tr('Aucun match en direct') : tr('Aucun match ce jour'),
+            message: _liveOnly
+                ? tr('Reviens plus tard ou regarde le programme du jour.')
+                : tr('Choisis une autre date.'),
+            action: _liveOnly ? tr('Voir tous les matchs') : null,
             onAction: () => setState(() => _liveOnly = false),
           ),
         ),
@@ -203,7 +206,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const LiveDot(),
                 const SizedBox(width: 8),
                 Text(
-                  'EN DIRECT MAINTENANT · ${liveNow.length}',
+                  tr('EN DIRECT MAINTENANT · {0}', [liveNow.length]),
                   style: const TextStyle(
                     color: AppColors.live,
                     fontWeight: FontWeight.w900,
@@ -232,7 +235,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ],
       if (featured.isNotEmpty && !_liveOnly) ...[
-        SliverToBoxAdapter(child: SectionTitle(_isToday ? "À la une aujourd'hui" : 'À la une')),
+        SliverToBoxAdapter(child: SectionTitle(_isToday ? tr('À la une aujourd\'hui') : tr('À la une'))),
         SliverToBoxAdapter(
           child: SizedBox(
             height: 168,
@@ -246,12 +249,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ],
       if (favMatches.isNotEmpty) ...[
-        const SliverToBoxAdapter(child: SectionTitle('Mes équipes')),
+        SliverToBoxAdapter(child: SectionTitle(tr('Mes équipes'))),
         SliverToBoxAdapter(
-          child: LeagueMatchesCard(title: 'Favoris', subtitle: '${favMatches.length} match(s)', matches: favMatches),
+          child: LeagueMatchesCard(
+            title: tr('Favoris'),
+            subtitle: '${favMatches.length} match(s)',
+            matches: favMatches,
+          ),
         ),
       ],
-      SliverToBoxAdapter(child: SectionTitle('${matches.length} matchs · ${groups.length} compétitions')),
+      SliverToBoxAdapter(child: SectionTitle(tr('{0} matchs · {1} compétitions', [matches.length, groups.length]))),
       SliverList.builder(
         itemCount: keys.length,
         itemBuilder: (_, k) {
@@ -259,8 +266,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           final first = list.first;
           final league = leagueByEspnId(first.leagueId) ?? leagueBySlug(first.leagueSlug);
           return LeagueMatchesCard(
-            title: league?.name ?? first.leagueName ?? 'Autres compétitions',
-            subtitle: first.round ?? league?.region,
+            title: league?.name ?? first.leagueName ?? tr('Autres compétitions'),
+            subtitle: first.round ?? (league == null ? null : tr(league.region)),
             logo: league?.logo,
             slug: league?.slug,
             matches: list,
@@ -283,11 +290,11 @@ class BrandTitle extends StatelessWidget {
         children: [
           const LogoMark(size: 30),
           const SizedBox(width: 6),
-          const Text('Jo', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+          Text(tr('Jo'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
           ShaderMask(
             shaderCallback: (r) => AppColors.brandGradient.createShader(r),
-            child: const Text(
-              'Sport',
+            child: Text(
+              tr('Sport'),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: Colors.white),
             ),
           ),
@@ -304,8 +311,8 @@ class _DateStrip extends StatelessWidget {
   final int range;
   final ValueChanged<DateTime> onSelect;
 
-  static final _wd = DateFormat('EEE', 'fr_FR');
-  static final _month = DateFormat('MMM', 'fr_FR');
+  static DateFormat get _wd => DateFormat(tr('EEE'), Lang.date);
+  static DateFormat get _month => DateFormat(tr('MMM'), Lang.date);
 
   @override
   Widget build(BuildContext context) {

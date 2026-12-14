@@ -4,6 +4,8 @@ import 'dart:isolate';
 
 import 'package:http/http.dart' as http;
 
+import '../core/i18n.dart';
+
 class ApiException implements Exception {
   ApiException(this.message);
   final String message;
@@ -44,12 +46,12 @@ class HttpJson {
   Future<String> page(String url, {Duration timeout = const Duration(seconds: 30)}) async {
     try {
       final res = await _client.get(Uri.parse(url), headers: const {'User-Agent': 'Mozilla/5.0'}).timeout(timeout);
-      if (res.statusCode != 200) throw ApiException('Le serveur a répondu ${res.statusCode}.');
+      if (res.statusCode != 200) throw ApiException(tr('Le serveur a répondu {0}.', [res.statusCode]));
       return utf8.decode(res.bodyBytes, allowMalformed: true);
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('Connexion impossible. Vérifie ta connexion internet.');
+      throw ApiException(tr('Connexion impossible. Vérifie ta connexion internet.'));
     }
   }
 
@@ -73,18 +75,18 @@ class HttpJson {
         res = await _client.get(Uri.parse(url), headers: _headers).timeout(const Duration(seconds: 15));
       }
       if (res.statusCode != 200) {
-        throw ApiException('Le serveur a répondu ${res.statusCode}.');
+        throw ApiException(tr('Le serveur a répondu {0}.', [res.statusCode]));
       }
       final data = await parse(utf8.decode(res.bodyBytes, allowMalformed: true));
       if (data is Map && data['code'] == 400) {
-        throw ApiException('Données indisponibles pour le moment.');
+        throw ApiException(tr('Données indisponibles pour le moment.'));
       }
       _cache[url] = _Entry(DateTime.now(), data);
       return data;
     } catch (e) {
       if (stale != null) return stale.data;
       if (e is ApiException) rethrow;
-      throw ApiException('Connexion impossible. Vérifie ta connexion internet.');
+      throw ApiException(tr('Connexion impossible. Vérifie ta connexion internet.'));
     }
   }
 }

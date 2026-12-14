@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../app/theme.dart';
 import '../data/api.dart';
+import '../core/i18n.dart';
 
 class TeamLogo extends StatelessWidget {
   const TeamLogo(this.url, {super.key, this.size = 28});
@@ -290,9 +291,9 @@ class AsyncView<T> extends StatelessWidget {
       loading: () => loading ?? const ShimmerList(),
       error: (e, _) => MessageView(
         icon: Icons.wifi_off_rounded,
-        title: 'Oups, chargement impossible',
+        title: tr('Oups, chargement impossible'),
         message: e.toString(),
-        action: onRetry == null ? null : 'Réessayer',
+        action: onRetry == null ? null : tr('Réessayer'),
         onAction: onRetry,
       ),
     );

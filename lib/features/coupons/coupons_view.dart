@@ -11,6 +11,7 @@ import '../../data/prediction.dart';
 import '../../state/coupons.dart';
 import '../../widgets/common.dart';
 import '../share/share_card.dart';
+import '../../core/i18n.dart';
 
 Color couponColor(CouponKind k) => switch (k) {
   CouponKind.safe => AppColors.win,
@@ -68,16 +69,16 @@ class _CouponStripState extends ConsumerState<CouponStrip> {
           padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Coupons JoSport',
+                  tr('Coupons JoSport'),
                   style: TextStyle(color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w800),
                 ),
               ),
               GestureDetector(
                 onTap: () => context.push('/coupons'),
-                child: const Text(
-                  'Historique',
+                child: Text(
+                  tr('Historique'),
                   style: TextStyle(color: AppColors.accent, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -105,11 +106,11 @@ class CouponStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = switch (coupon.status) {
-      CouponStatus.won => ('Gagné', AppColors.win),
-      CouponStatus.lost => ('Perdu', AppColors.loss),
+      CouponStatus.won => (tr('Gagné'), AppColors.win),
+      CouponStatus.lost => (tr('Perdu'), AppColors.loss),
       CouponStatus.pending =>
         coupon.settledCount == 0
-            ? ('En attente', AppColors.textDim)
+            ? (tr('En attente'), AppColors.textDim)
             : ('${coupon.settledCount}/${coupon.legs.length} passés', AppColors.yellow),
     };
     return Container(
@@ -171,9 +172,9 @@ class CouponCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: _Figure(label: 'Cote', value: oddsText(c), color: AppColors.text),
+                    child: _Figure(label: tr('Cote'), value: oddsText(c), color: AppColors.text),
                   ),
-                  _Figure(label: 'Chance', value: pct(c.chance), color: color, end: true),
+                  _Figure(label: tr('Chance'), value: pct(c.chance), color: color, end: true),
                 ],
               ),
             ],
@@ -245,13 +246,13 @@ class _CouponDetail extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Coupon ${c.kind.label}',
+                tr('Coupon {0}', [c.kind.label]),
                 style: const TextStyle(color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w900),
               ),
             ),
             CouponStatusChip(c),
             IconButton(
-              tooltip: 'Partager',
+              tooltip: tr('Partager'),
               icon: const Icon(Icons.share_rounded, color: AppColors.textDim),
               onPressed: () => showShareSheet(
                 context,
@@ -264,7 +265,7 @@ class _CouponDetail extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${DateFormat('EEEE d MMMM', 'fr_FR').format(c.day)} · ${c.kind.tagline}',
+          '${DateFormat(tr('EEEE d MMMM'), Lang.date).format(c.day)} · ${c.kind.tagline}',
           style: const TextStyle(color: AppColors.textDim, fontSize: 13),
         ),
         const SizedBox(height: 16),
@@ -274,12 +275,17 @@ class _CouponDetail extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: _Figure(label: 'Cote totale', value: oddsText(c), color: AppColors.text),
+                child: _Figure(label: tr('Cote totale'), value: oddsText(c), color: AppColors.text),
               ),
               Expanded(
-                child: _Figure(label: 'Chance', value: pct(c.chance), color: color),
+                child: _Figure(label: tr('Chance'), value: pct(c.chance), color: color),
               ),
-              _Figure(label: 'Paris', value: '${c.settledCount}/${c.legs.length}', color: AppColors.text, end: true),
+              _Figure(
+                label: tr('Paris'),
+                value: '${c.settledCount}/${c.legs.length}',
+                color: AppColors.text,
+                end: true,
+              ),
             ],
           ),
         ),
@@ -288,14 +294,18 @@ class _CouponDetail extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           c.estimated
-              ? 'Cote estimée (≈) quand le marché ne donne pas de cote : la chance du prono, marge déduite. '
-                    'Coupon figé à ${DateFormat('HH:mm', 'fr_FR').format(c.created)}, résultats mis à jour tout seuls.'
-              : 'Coupon figé à ${DateFormat('HH:mm', 'fr_FR').format(c.created)}, résultats mis à jour tout seuls.',
+              ? tr(
+                  'Cote estimée (≈) quand le marché ne donne pas de cote : la chance du prono, marge déduite. Coupon figé à {0}, résultats mis à jour tout seuls.',
+                  [DateFormat('HH:mm', Lang.date).format(c.created)],
+                )
+              : tr('Coupon figé à {0}, résultats mis à jour tout seuls.', [
+                  DateFormat('HH:mm', Lang.date).format(c.created),
+                ]),
           style: const TextStyle(color: AppColors.textFaint, fontSize: 12, height: 1.35),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Aucun coupon n’est garanti : ne mise que ce que tu peux te permettre de perdre.',
+        Text(
+          tr('Aucun coupon n’est garanti : ne mise que ce que tu peux te permettre de perdre.'),
           style: TextStyle(color: AppColors.textFaint, fontSize: 12, height: 1.35),
         ),
       ],
@@ -317,10 +327,10 @@ class _LegTile extends StatelessWidget {
       LegResult.pending => (Icons.schedule_rounded, AppColors.textFaint),
     };
     final when = l.result == LegResult.void_
-        ? 'Annulé · remboursé'
+        ? tr('Annulé · remboursé')
         : l.score != null
-        ? 'Score final ${l.score!.replaceAll('-', ' : ')}'
-        : DateFormat('EEE d · HH:mm', 'fr_FR').format(l.date);
+        ? tr('Score final {0}', [l.score!.replaceAll('-', ' : ')])
+        : DateFormat(tr('EEE d · HH:mm'), Lang.date).format(l.date);
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => context.push(matchRoute(l.matchId, l.leagueSlug)),
@@ -373,8 +383,9 @@ enum _Period {
   month('Mois'),
   all('Tout');
 
-  const _Period(this.label);
-  final String label;
+  const _Period(this._label);
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// The coupons record (this week, this month, ever) and every coupon kept on the phone, newest first.
@@ -402,9 +413,9 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
     ]..sort((a, b) => b.day.compareTo(a.day) != 0 ? b.day.compareTo(a.day) : a.kind.index.compareTo(b.kind.index));
     final stats = CouponStats(list);
     final title = switch (_period) {
-      _Period.week => 'Cette semaine',
-      _Period.month => DateFormat('MMMM yyyy', 'fr_FR').format(now),
-      _Period.all => 'Depuis le début',
+      _Period.week => tr('Cette semaine'),
+      _Period.month => DateFormat(tr('MMMM yyyy'), Lang.date).format(now),
+      _Period.all => tr('Depuis le début'),
     };
 
     final items = <Widget>[
@@ -426,7 +437,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
         day = c.day;
         items.add(
           SectionTitle(
-            DateFormat('EEEE d MMMM', 'fr_FR').format(c.day),
+            DateFormat(tr('EEEE d MMMM'), Lang.date).format(c.day),
             padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
           ),
         );
@@ -437,19 +448,20 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
     }
     if (list.isEmpty) {
       items.add(
-        const MessageView(
+        MessageView(
           icon: Icons.confirmation_number_outlined,
-          title: 'Pas encore de coupon',
-          message: 'JoSport fait 3 coupons chaque jour à partir de ses pronos.',
+          title: tr('Pas encore de coupon'),
+          message: tr('JoSport fait 3 coupons chaque jour à partir de ses pronos.'),
         ),
       );
     }
     items.add(
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(4, 16, 4, 0),
         child: Text(
-          'Gain simulé : ce qu’aurait rapporté une mise de 1 000 FBu sur chaque coupon terminé, aux cotes '
-          'affichées. Aucun argent réel. Ne mise que ce que tu peux te permettre de perdre.',
+          tr(
+            'Gain simulé : ce qu’aurait rapporté une mise de 1 000 FBu sur chaque coupon terminé, aux cotes affichées. Aucun argent réel. Ne mise que ce que tu peux te permettre de perdre.',
+          ),
           style: TextStyle(color: AppColors.textFaint, fontSize: 12, height: 1.35),
         ),
       ),
@@ -457,11 +469,11 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Coupons'),
+        title: Text(tr('Coupons')),
         actions: [
           if (stats.settled > 0)
             IconButton(
-              tooltip: 'Partager le bilan',
+              tooltip: tr('Partager le bilan'),
               icon: const Icon(Icons.share_rounded),
               onPressed: () => showShareSheet(
                 context,
@@ -520,7 +532,7 @@ class RecordBody extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          s.settled == 0 ? 'Aucun coupon terminé' : fbu(s.gain),
+          s.settled == 0 ? tr('Aucun coupon terminé') : fbu(s.gain),
           style: TextStyle(
             color: s.settled == 0 ? AppColors.textDim : gainColor,
             fontSize: s.settled == 0 ? 18 : 30,
@@ -529,23 +541,23 @@ class RecordBody extends StatelessWidget {
         ),
         if (s.settled > 0)
           Text(
-            'gain simulé · ${fbu(couponStake, sign: false)} par coupon',
+            tr('gain simulé · {0} par coupon', [fbu(couponStake, sign: false)]),
             style: const TextStyle(color: AppColors.textFaint, fontSize: 12),
           ),
         const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
-              child: _Figure(label: 'Gagnés', value: '${s.won}', color: AppColors.win),
+              child: _Figure(label: tr('Gagnés'), value: '${s.won}', color: AppColors.win),
             ),
             Expanded(
-              child: _Figure(label: 'Perdus', value: '${s.lost}', color: AppColors.loss),
+              child: _Figure(label: tr('Perdus'), value: '${s.lost}', color: AppColors.loss),
             ),
             Expanded(
-              child: _Figure(label: 'Réussite', value: s.rate == null ? '–' : pct(s.rate!), color: AppColors.text),
+              child: _Figure(label: tr('Réussite'), value: s.rate == null ? '–' : pct(s.rate!), color: AppColors.text),
             ),
             _Figure(
-              label: 'Série',
+              label: tr('Série'),
               value: s.streak == 0 ? '–' : '${s.streak.abs()} ${s.streak > 0 ? '✓' : '✗'}',
               color: s.streak > 0
                   ? AppColors.win
@@ -559,7 +571,10 @@ class RecordBody extends StatelessWidget {
         if (s.pending > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('${s.pending} en cours', style: const TextStyle(color: AppColors.textFaint, fontSize: 12)),
+            child: Text(
+              tr('{0} en cours', [s.pending]),
+              style: const TextStyle(color: AppColors.textFaint, fontSize: 12),
+            ),
           ),
         const SizedBox(height: 12),
         const Divider(color: AppColors.border, height: 1),
@@ -575,7 +590,7 @@ class RecordBody extends StatelessWidget {
                   child: Text(k.label, style: const TextStyle(color: AppColors.text, fontSize: 13.5)),
                 ),
                 Text(switch (s.perKind[k]) {
-                  null => 'aucun terminé',
+                  null => tr('aucun terminé'),
                   (final w, final l) => '$w / ${w + l} gagnés',
                 }, style: const TextStyle(color: AppColors.textDim, fontSize: 13)),
                 const SizedBox(width: 10),
@@ -623,8 +638,8 @@ class _DaysChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Jour par jour',
+          Text(
+            tr('Jour par jour'),
             style: TextStyle(color: AppColors.textDim, fontSize: 12.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),

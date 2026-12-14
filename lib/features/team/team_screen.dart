@@ -11,6 +11,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/match_tile.dart';
 import '../match/match_tabs.dart';
+import '../../core/i18n.dart';
 
 /// "3rd in English Premier League" -> "3e · Premier League" (league name in French when known).
 String standingFr(String? s, {String? leagueName}) {
@@ -66,7 +67,7 @@ class TeamScreen extends ConsumerWidget {
                 actions: [
                   if (team != null)
                     IconButton(
-                      tooltip: isFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
+                      tooltip: isFav ? tr('Retirer des favoris') : tr('Ajouter aux favoris'),
                       onPressed: () {
                         ref
                             .read(favoritesProvider.notifier)
@@ -82,7 +83,9 @@ class TeamScreen extends ConsumerWidget {
                           SnackBar(
                             duration: const Duration(seconds: 2),
                             content: Text(
-                              isFav ? '${team.team.name} retiré des favoris' : '${team.team.name} ajouté aux favoris ⭐',
+                              isFav
+                                  ? tr('{0} retiré des favoris', [team.team.name])
+                                  : tr('{0} ajouté aux favoris ⭐', [team.team.name]),
                             ),
                           ),
                         );
@@ -135,12 +138,12 @@ class TeamScreen extends ConsumerWidget {
                           ),
                   ),
                 ),
-                bottom: const TabBar(
+                bottom: TabBar(
                   indicatorPadding: const EdgeInsets.symmetric(vertical: 7),
                   tabs: [
-                    Tab(text: 'Résultats'),
-                    Tab(text: 'À venir'),
-                    Tab(text: 'Effectif'),
+                    Tab(text: tr('Résultats')),
+                    Tab(text: tr('À venir')),
+                    Tab(text: tr('Effectif')),
                   ],
                 ),
               ),
@@ -149,9 +152,9 @@ class TeamScreen extends ConsumerWidget {
           body: info.hasError && team == null
               ? MessageView(
                   icon: Icons.wifi_off_rounded,
-                  title: 'Équipe indisponible',
+                  title: tr('Équipe indisponible'),
                   message: info.error.toString(),
-                  action: 'Réessayer',
+                  action: tr('Réessayer'),
                   onAction: () => ref.invalidate(teamProvider(key)),
                 )
               : TabBarView(
@@ -184,13 +187,15 @@ class _ScheduleTab extends ConsumerWidget {
       ),
       error: (e, _) => TabScroll(
         name: name,
-        children: [MessageView(icon: Icons.wifi_off_rounded, title: 'Chargement impossible', message: e.toString())],
+        children: [
+          MessageView(icon: Icons.wifi_off_rounded, title: tr('Chargement impossible'), message: e.toString()),
+        ],
       ),
       data: (matches) => TabScroll(
         name: name,
         children: [
           if (matches.isEmpty)
-            const MessageView(icon: Icons.event_busy_rounded, title: 'Aucun match')
+            MessageView(icon: Icons.event_busy_rounded, title: tr('Aucun match'))
           else
             Card(
               clipBehavior: Clip.antiAlias,
@@ -230,18 +235,20 @@ class _SquadTab extends ConsumerWidget {
       ),
       error: (e, _) => TabScroll(
         name: 'squad',
-        children: [MessageView(icon: Icons.wifi_off_rounded, title: 'Effectif indisponible', message: e.toString())],
+        children: [
+          MessageView(icon: Icons.wifi_off_rounded, title: tr('Effectif indisponible'), message: e.toString()),
+        ],
       ),
       data: (players) {
         final groups = <String, List<SquadPlayer>>{};
         for (final p in players) {
-          groups.putIfAbsent(_positionFr[p.position] ?? p.position ?? 'Autres', () => []).add(p);
+          groups.putIfAbsent(_positionFr[p.position] ?? p.position ?? tr('Autres'), () => []).add(p);
         }
         final order = [..._positionFr.values, ...groups.keys.where((k) => !_positionFr.containsValue(k))];
         return TabScroll(
           name: 'squad',
           children: [
-            if (players.isEmpty) const MessageView(icon: Icons.groups_outlined, title: 'Effectif non disponible'),
+            if (players.isEmpty) MessageView(icon: Icons.groups_outlined, title: tr('Effectif non disponible')),
             for (final g in order)
               if (groups[g] != null) ...[
                 SectionTitle('$g · ${groups[g]!.length}', padding: const EdgeInsets.fromLTRB(4, 16, 4, 8)),

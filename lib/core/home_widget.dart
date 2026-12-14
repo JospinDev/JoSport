@@ -7,6 +7,7 @@ import '../data/api.dart';
 import '../data/leagues.dart';
 import '../data/models.dart';
 import '../state/favorites.dart';
+import '../core/i18n.dart';
 
 /// Feeds the Android home screen widget: the list is saved where the widget reads it
 /// ("widget_matches_v1"), and the widget refreshes the scores by itself afterwards.
@@ -17,6 +18,7 @@ class HomeWidget {
 
   static Future<void> push(SharedPreferences prefs, String title, List<MatchSummary> matches) async {
     final body = {
+      'lang': Lang.current.name,
       'title': title,
       'matches': [
         for (final m in matches)
@@ -36,10 +38,10 @@ class HomeWidget {
             'hs': m.home.score,
             'as': m.away.score,
             'c': m.isCancelled
-                ? 'Reporté'
+                ? tr('Reporté')
                 : switch (m.state) {
                     MatchState.live => m.clock,
-                    MatchState.post => 'FIN',
+                    MatchState.post => tr('FIN'),
                     MatchState.pre => '',
                   },
           },
@@ -90,7 +92,7 @@ Future<(String, List<MatchSummary>)> widgetMatches(List<FavoriteTeam> favorites,
     if (picked.isNotEmpty) {
       final list = picked.values.toList()
         ..sort((a, b) => order(a) != order(b) ? order(a).compareTo(order(b)) : a.date.compareTo(b.date));
-      return ('Mes équipes', list.take(4).toList());
+      return (tr('Mes équipes'), list.take(4).toList());
     }
   }
 
@@ -106,7 +108,7 @@ Future<(String, List<MatchSummary>)> widgetMatches(List<FavoriteTeam> favorites,
           ? leagueRank(a.leagueId).compareTo(leagueRank(b.leagueId))
           : a.date.compareTo(b.date),
     );
-    return (day == now ? 'Matchs du jour' : 'Matchs de demain', all.take(4).toList());
+    return (day == now ? tr('Matchs du jour') : tr('Matchs de demain'), all.take(4).toList());
   }
   return ('JoSport', const <MatchSummary>[]);
 }

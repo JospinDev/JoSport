@@ -17,6 +17,7 @@ import '../onboarding/onboarding.dart';
 import '../../state/coupons.dart';
 import '../../state/favorites.dart';
 import '../../state/providers.dart';
+import '../../core/i18n.dart';
 
 /// Runs the notifications of the whole app: schedules the reminders (kick-offs, free lives, daily picks)
 /// and, while favourite teams' or followed matches are played, polls their score to announce the goals.
@@ -423,7 +424,7 @@ class _AlertsHostState extends ConsumerState<AlertsHost> with WidgetsBindingObse
     }
     active.sort((a, b) => a.date.compareTo(b.date));
     final one = active.length == 1 ? active.first : null;
-    final title = one != null ? trackerLine(one) : '${active.length} matchs suivis';
+    final title = one != null ? trackerLine(one) : tr('{0} matchs suivis', [active.length]);
     final body = one != null ? one.leagueName ?? '' : active.map(trackerLine).join('\n');
     final text = '$title\n$body';
     if (Notifications.tracking && text == _trackerShown) return;

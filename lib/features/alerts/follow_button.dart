@@ -6,6 +6,7 @@ import '../../core/notifications.dart';
 import '../../data/models.dart';
 import '../../state/alert_prefs.dart';
 import '../../state/favorites.dart';
+import '../../core/i18n.dart';
 
 /// The bell of a match page: follow the match to get its kick-off reminder, goals and final score.
 /// Matches of favourite teams are followed already.
@@ -21,7 +22,7 @@ class FollowMatchButton extends ConsumerWidget {
     );
     final on = followed || favorite != null;
     return IconButton(
-      tooltip: on ? 'Match suivi' : 'Suivre ce match',
+      tooltip: on ? tr('Match suivi') : tr('Suivre ce match'),
       icon: Icon(
         on ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
         color: on ? AppColors.accent : AppColors.text,
@@ -32,17 +33,17 @@ class FollowMatchButton extends ConsumerWidget {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(text)));
         if (favorite != null && !followed) {
-          say('Déjà suivi : $favorite est dans tes favoris.');
+          say(tr('Déjà suivi : {0} est dans tes favoris.', [favorite]));
           return;
         }
         if (!ref.read(followedMatchesProvider.notifier).toggle(match)) {
-          say('Tu ne suis plus ce match.');
+          say(tr('Tu ne suis plus ce match.'));
           return;
         }
         say(
           match.state == MatchState.pre
-              ? 'Match suivi : rappel 15 min avant le coup d’envoi, puis chaque but et le score final.'
-              : 'Match suivi : chaque but et le score final.',
+              ? tr('Match suivi : rappel 15 min avant le coup d’envoi, puis chaque but et le score final.')
+              : tr('Match suivi : chaque but et le score final.'),
         );
         if (!await Notifications.enabled()) await Notifications.requestPermission();
       },

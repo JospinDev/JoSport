@@ -4,6 +4,7 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/leagues.dart';
 import '../../widgets/common.dart';
+import '../../core/i18n.dart';
 
 class CompetitionsScreen extends StatelessWidget {
   const CompetitionsScreen({super.key});
@@ -15,13 +16,13 @@ class CompetitionsScreen extends StatelessWidget {
       byRegion.putIfAbsent(lg.region, () => []).add(lg);
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Compétitions')),
+      appBar: AppBar(title: Text(tr('Compétitions'))),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           for (final region in regionOrder)
             if (byRegion[region] != null) ...[
-              SectionTitle(region),
+              SectionTitle(tr(region)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Card(

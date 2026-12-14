@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/i18n.dart';
+
 /// Opens a link in the matching app (YouTube…) or the browser.
 Future<void> openUrl(BuildContext context, String url) async {
   var ok = false;
@@ -10,7 +12,7 @@ Future<void> openUrl(BuildContext context, String url) async {
     ok = false;
   }
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Impossible d'ouvrir le lien.")));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Impossible d\'ouvrir le lien.'))));
   }
 }
 

@@ -11,6 +11,7 @@ import '../../data/prediction.dart';
 import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../coupons/coupons_view.dart';
+import '../../core/i18n.dart';
 
 /// "Pronos" tab: pre-match predictions of a day's matches, and the safest picks for low-odds tickets.
 class PredictionsScreen extends ConsumerStatefulWidget {
@@ -41,9 +42,9 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
           padding: const EdgeInsets.only(top: 12),
           child: Row(
             children: [
-              Pill(label: 'Ligues principales', selected: !_all, onTap: () => setState(() => _all = false)),
+              Pill(label: tr('Ligues principales'), selected: !_all, onTap: () => setState(() => _all = false)),
               const SizedBox(width: 8),
-              Pill(label: 'Toutes (${all.length})', selected: _all, onTap: () => setState(() => _all = true)),
+              Pill(label: tr('Toutes ({0})', [all.length]), selected: _all, onTap: () => setState(() => _all = true)),
             ],
           ),
         ),
@@ -54,7 +55,7 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
             ? MessageView(
                 icon: Icons.wifi_off_rounded,
                 title: '${async.error}',
-                action: 'Réessayer',
+                action: tr('Réessayer'),
                 onAction: () => ref.invalidate(predictionsProvider(day)),
               )
             : const Padding(
@@ -64,10 +65,10 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
       );
     } else if (shown.isEmpty) {
       items.add(
-        const MessageView(
+        MessageView(
           icon: Icons.event_busy_rounded,
-          title: 'Aucun match à pronostiquer ce jour-là',
-          message: 'Les pronos portent sur les matchs pas encore commencés.',
+          title: tr('Aucun match à pronostiquer ce jour-là'),
+          message: tr('Les pronos portent sur les matchs pas encore commencés.'),
         ),
       );
     } else {
@@ -75,12 +76,14 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
       final safe = safestPicks(shown);
       if (safe.isNotEmpty) {
         items
-          ..add(const SectionTitle('Les plus sûrs · pour tes paliers', padding: EdgeInsets.fromLTRB(4, 22, 4, 10)))
+          ..add(SectionTitle(tr('Les plus sûrs · pour tes paliers'), padding: EdgeInsets.fromLTRB(4, 22, 4, 10)))
           ..add(_SafeCard(picks: safe.take(8).toList()));
       }
       String? league;
       for (final (m, p) in shown) {
-        final name = leagueRank(m.leagueId) < 999 ? (m.leagueName ?? 'Autres compétitions') : 'Autres compétitions';
+        final name = leagueRank(m.leagueId) < 999
+            ? (m.leagueName ?? tr('Autres compétitions'))
+            : tr('Autres compétitions');
         if (name != league) {
           league = name;
           items.add(SectionTitle(name, padding: const EdgeInsets.fromLTRB(4, 22, 4, 10)));
@@ -93,16 +96,16 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.insights_rounded, color: AppColors.accent),
             SizedBox(width: 10),
-            Text('Pronos'),
+            Text(tr('Pronos')),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Mes coupons',
+            tooltip: tr('Mes coupons'),
             icon: const Icon(Icons.confirmation_number_outlined),
             onPressed: () => context.push('/coupons'),
           ),
@@ -133,9 +136,9 @@ class _DayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = dayOnly(DateTime.now());
     String label(int o) => switch (o) {
-      0 => 'Aujourd’hui',
-      1 => 'Demain',
-      _ => DateFormat('EEE d', 'fr_FR').format(today.add(Duration(days: o))),
+      0 => tr('Aujourd’hui'),
+      1 => tr('Demain'),
+      _ => DateFormat(tr('EEE d'), Lang.date).format(today.add(Duration(days: o))),
     };
     return SizedBox(
       height: 40,
@@ -154,7 +157,7 @@ class _Disclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
@@ -164,8 +167,9 @@ class _Disclaimer extends StatelessWidget {
         SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Probabilités calculées avec le classement, les buts marqués et encaissés, la forme et les cotes du '
-            'marché. Aucun prono n’est garanti : ne mise que ce que tu peux te permettre de perdre.',
+            tr(
+              'Probabilités calculées avec le classement, les buts marqués et encaissés, la forme et les cotes du marché. Aucun prono n’est garanti : ne mise que ce que tu peux te permettre de perdre.',
+            ),
             style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.35),
           ),
         ),
@@ -181,9 +185,9 @@ Color confidenceColor(Confidence c) => switch (c) {
 };
 
 String confidenceLabel(Confidence c) => switch (c) {
-  Confidence.high => 'Confiance élevée',
-  Confidence.medium => 'Confiance moyenne',
-  Confidence.low => 'Confiance faible',
+  Confidence.high => tr('Confiance élevée'),
+  Confidence.medium => tr('Confiance moyenne'),
+  Confidence.low => tr('Confiance faible'),
 };
 
 class ConfidenceChip extends StatelessWidget {
@@ -332,10 +336,10 @@ class PredictionCard extends StatelessWidget {
               const SizedBox(height: 14),
               ProbabilityBar(home: p.home, draw: p.draw, away: p.away),
               const SizedBox(height: 12),
-              PickLine(title: 'Prono', pick: p.main, color: confidenceColor(p.confidence)),
+              PickLine(title: tr('Prono'), pick: p.main, color: confidenceColor(p.confidence)),
               if (p.safest.code != p.main.code) ...[
                 const SizedBox(height: 6),
-                PickLine(title: 'Le plus sûr', pick: p.safest, color: AppColors.textDim),
+                PickLine(title: tr('Le plus sûr'), pick: p.safest, color: AppColors.textDim),
               ],
             ],
           ),
@@ -458,8 +462,10 @@ class _SafeCard extends StatelessWidget {
               color: AppColors.surface2,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Text(
-                'Les 3 premiers combinés passent ensemble dans ${pct(top3)} des cas : '
-                'plus tu ajoutes de matchs, plus le risque monte.',
+                tr(
+                  'Les 3 premiers combinés passent ensemble dans {0} des cas : plus tu ajoutes de matchs, plus le risque monte.',
+                  [pct(top3)],
+                ),
                 style: const TextStyle(color: AppColors.textDim, fontSize: 12, height: 1.35),
               ),
             ),

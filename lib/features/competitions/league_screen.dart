@@ -10,6 +10,7 @@ import '../../state/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/match_tile.dart';
 import 'competitions_screen.dart';
+import '../../core/i18n.dart';
 
 class LeagueScreen extends StatelessWidget {
   const LeagueScreen({super.key, required this.slug});
@@ -30,11 +31,11 @@ class LeagueScreen extends StatelessWidget {
               Expanded(child: Text(league?.name ?? slug, overflow: TextOverflow.ellipsis)),
             ],
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorPadding: const EdgeInsets.symmetric(vertical: 7),
             tabs: [
-              Tab(text: 'Classement'),
-              Tab(text: 'Matchs'),
+              Tab(text: tr('Classement')),
+              Tab(text: tr('Matchs')),
             ],
           ),
         ),
@@ -65,12 +66,14 @@ class StandingsTab extends ConsumerWidget {
         data: (groups) {
           if (groups.isEmpty) {
             return ListView(
-              children: const [
+              children: [
                 SizedBox(height: 100),
                 MessageView(
                   icon: Icons.table_rows_outlined,
-                  title: 'Pas de classement',
-                  message: 'Cette compétition se joue à élimination directe ou le classement n’est pas encore publié.',
+                  title: tr('Pas de classement'),
+                  message: tr(
+                    'Cette compétition se joue à élimination directe ou le classement n’est pas encore publié.',
+                  ),
                 ),
               ],
             );
@@ -158,13 +161,13 @@ class _StandingTable extends StatelessWidget {
               children: [
                 cell('#', style: head),
                 const SizedBox(width: 8),
-                const Expanded(child: Text('Équipe', style: head)),
+                Expanded(child: Text(tr('Équipe'), style: head)),
                 cell('J', style: head),
                 cell('G', style: head),
                 cell('N', style: head),
                 cell('P', style: head),
                 cell('DB', style: head, w: 34),
-                cell('Pts', style: head, w: 34),
+                cell(tr('Pts'), style: head, w: 34),
               ],
             ),
           ),
@@ -227,7 +230,7 @@ class _LeagueMatchesTabState extends ConsumerState<LeagueMatchesTab> with Automa
     super.build(context);
     final key = (widget.slug, _month);
     final async = ref.watch(leagueMonthProvider(key));
-    final monthLabel = DateFormat('MMMM y', 'fr_FR').format(_month);
+    final monthLabel = DateFormat(tr('MMMM y'), Lang.date).format(_month);
     return Column(
       children: [
         Padding(
@@ -262,9 +265,9 @@ class _LeagueMatchesTabState extends ConsumerState<LeagueMatchesTab> with Automa
               data: (matches) {
                 if (matches.isEmpty) {
                   return ListView(
-                    children: const [
+                    children: [
                       SizedBox(height: 80),
-                      MessageView(icon: Icons.event_busy_rounded, title: 'Aucun match ce mois-ci'),
+                      MessageView(icon: Icons.event_busy_rounded, title: tr('Aucun match ce mois-ci')),
                     ],
                   );
                 }
@@ -278,7 +281,7 @@ class _LeagueMatchesTabState extends ConsumerState<LeagueMatchesTab> with Automa
                   children: [
                     for (final d in days) ...[
                       SectionTitle(
-                        DateFormat('EEEE d MMMM', 'fr_FR').format(d),
+                        DateFormat(tr('EEEE d MMMM'), Lang.date).format(d),
                         padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
                       ),
                       Card(

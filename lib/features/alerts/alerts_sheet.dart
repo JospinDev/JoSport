@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../app/theme.dart';
 import '../../core/notifications.dart';
 import '../../state/alert_prefs.dart';
+import '../../core/i18n.dart';
 
 /// Notification settings: what to be told about, followed matches, a test.
 Future<void> showAlertsSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -45,7 +46,7 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
     final s = ref.watch(alertSettingsProvider);
     final followed = ref.watch(followedMatchesProvider);
     final set = ref.read(alertSettingsProvider.notifier).set;
-    final date = DateFormat('EEE d MMM · HH:mm', 'fr_FR');
+    final date = DateFormat(tr('EEE d MMM · HH:mm'), Lang.date);
 
     Widget toggle(IconData icon, String title, String text, bool value, AlertSettings Function(bool) apply) =>
         SwitchListTile(
@@ -72,7 +73,7 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text('Notifications', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          Text(tr('Notifications'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
           if (_enabled == false) ...[
             const SizedBox(height: 14),
             Container(
@@ -84,13 +85,13 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Les notifications de JoSport sont bloquées sur ce téléphone.',
+                  Text(
+                    tr('Les notifications de JoSport sont bloquées sur ce téléphone.'),
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Si rien ne s’ouvre : Paramètres › Applications › JoSport › Notifications.',
+                  Text(
+                    tr('Si rien ne s’ouvre : Paramètres › Applications › JoSport › Notifications.'),
                     style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
                   ),
                   const SizedBox(height: 10),
@@ -99,7 +100,7 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
                       await Notifications.requestPermission();
                       await _refresh();
                     },
-                    child: const Text('Autoriser'),
+                    child: Text(tr('Autoriser')),
                   ),
                 ],
               ),
@@ -108,36 +109,42 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
           const SizedBox(height: 10),
           toggle(
             Icons.alarm_rounded,
-            'Coups d’envoi',
-            '15 min avant le match.',
+            tr('Coups d’envoi'),
+            tr('15 min avant le match.'),
             s.kickoff,
             (v) => s.copyWith(kickoff: v),
           ),
           toggle(
             Icons.sports_soccer_rounded,
-            'Buts et résultats',
-            'Tes équipes favorites et les matchs suivis.',
+            tr('Buts et résultats'),
+            tr('Tes équipes favorites et les matchs suivis.'),
             s.goals,
             (v) => s.copyWith(goals: v),
           ),
           toggle(
             Icons.live_tv_rounded,
-            'Directs gratuits',
-            'ISL, J.League, A-Leagues…',
+            tr('Directs gratuits'),
+            tr('ISL, J.League, A-Leagues…'),
             s.lives,
             (v) => s.copyWith(lives: v),
           ),
-          toggle(Icons.insights_rounded, 'Pronos du jour', 'Chaque jour à 10 h.', s.picks, (v) => s.copyWith(picks: v)),
+          toggle(
+            Icons.insights_rounded,
+            tr('Pronos du jour'),
+            tr('Chaque jour à 10 h.'),
+            s.picks,
+            (v) => s.copyWith(picks: v),
+          ),
           toggle(
             Icons.confirmation_number_rounded,
-            'Coupons',
-            'Coupon gagné ou perdu.',
+            tr('Coupons'),
+            tr('Coupon gagné ou perdu.'),
             s.coupons,
             (v) => s.copyWith(coupons: v),
           ),
           const SizedBox(height: 14),
           Text(
-            'MATCHS SUIVIS (${followed.length})',
+            tr('MATCHS SUIVIS ({0})', [followed.length]),
             style: const TextStyle(
               color: AppColors.textFaint,
               fontSize: 10.5,
@@ -146,10 +153,10 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
             ),
           ),
           if (followed.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'Aucun. Utilise la cloche sur la page d’un match.',
+                tr('Aucun. Utilise la cloche sur la page d’un match.'),
                 style: TextStyle(color: AppColors.textDim),
               ),
             ),
@@ -163,7 +170,7 @@ class _AlertsSheetState extends ConsumerState<AlertsSheet> {
                 style: const TextStyle(color: AppColors.textDim, fontSize: 12.5),
               ),
               trailing: IconButton(
-                tooltip: 'Ne plus suivre',
+                tooltip: tr('Ne plus suivre'),
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () => ref.read(followedMatchesProvider.notifier).remove(f.id),
               ),

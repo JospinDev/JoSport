@@ -1,3 +1,4 @@
 Nouveautés :
-• Soutenir JoSport : Lumicash, Bancobu eNoti ou USDT (BEP20), depuis la page À propos
-• Mise à jour directement depuis l'application
+• JoSport parle français, anglais et espagnol : choix dans Paramètres › Langue ou dès le premier lancement
+• Nouvelle page Paramètres (icône ⚙️ de l'accueil) : langue, notifications, mises à jour, partage, soutien, mentions légales
+• Partager JoSport : une image avec QR code pour télécharger l'app

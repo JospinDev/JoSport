@@ -12,6 +12,7 @@ import '../../data/models.dart';
 import '../../state/providers.dart';
 import 'video_card.dart';
 import 'youtube_embed.dart';
+import '../../core/i18n.dart';
 
 /// YouTube thumbnails: "mq" is a true 16:9 320×180 (fast, no black bars), "maxres" a sharp 1280×720.
 String thumb(VideoItem v, String size) => 'https://i.ytimg.com/vi/${v.id}/$size.jpg';
@@ -58,7 +59,7 @@ class VideoShowcase extends ConsumerWidget {
         ),
         if (liveList.isNotEmpty)
           _Rail(
-            title: 'Directs officiels gratuits',
+            title: tr('Directs officiels gratuits'),
             icon: Icons.circle,
             iconColor: AppColors.live,
             children: [
@@ -68,22 +69,22 @@ class VideoShowcase extends ConsumerWidget {
           ),
         if (yesterdayList.isNotEmpty)
           _Rail(
-            title: 'Résumés des derniers matchs',
+            title: tr('Résumés des derniers matchs'),
             children: [for (final v in yesterdayList) _RailCard(video: v, related: yesterdayList)],
           ),
         if (full.isNotEmpty)
           _Rail(
-            title: 'Matchs complets',
+            title: tr('Matchs complets'),
             children: [for (final v in full) _RailCard(video: v, related: long)],
           ),
         if (highlights.isNotEmpty)
           _Rail(
-            title: 'Derniers résumés',
+            title: tr('Derniers résumés'),
             children: [for (final v in highlights.take(15)) _RailCard(video: v, related: long)],
           ),
         if (shorts.isNotEmpty)
           _Rail(
-            title: 'Shorts',
+            title: tr('Shorts'),
             height: 250,
             children: [for (final v in shorts.take(15)) _ShortCard(video: v, related: shorts)],
           ),
@@ -96,11 +97,11 @@ class VideoShowcase extends ConsumerWidget {
                 for (final v in long.where((v) => v.channelId == c.id).take(12)) _RailCard(video: v, related: long),
               ],
             ),
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(20, 18, 20, 120),
             child: Text(
-              'Vidéos publiées par les chaînes officielles des ligues et des clubs.',
+              tr('Vidéos publiées par les chaînes officielles des ligues et des clubs.'),
               style: TextStyle(color: AppColors.textFaint, fontSize: 12),
             ),
           ),
@@ -111,15 +112,15 @@ class VideoShowcase extends ConsumerWidget {
 
   static String _liveWhen(OfficialLive l) {
     final m = l.match;
-    if (l.state == LiveStreamState.onAir) return 'En direct maintenant';
-    if (m == null) return 'Direct programmé';
+    if (l.state == LiveStreamState.onAir) return tr('En direct maintenant');
+    if (m == null) return tr('Direct programmé');
     final d = m.date, now = DateTime.now();
     final hm = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
     final days = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
     return switch (days) {
-      0 => 'Aujourd’hui à $hm',
-      1 => 'Demain à $hm',
-      _ => 'Le ${d.day}/${d.month} à $hm',
+      0 => tr('Aujourd’hui à {0}', [hm]),
+      1 => tr('Demain à {0}', [hm]),
+      _ => tr('Le {0}/{1} à {2}', [d.day, d.month, hm]),
     };
   }
 }
@@ -271,7 +272,7 @@ class _HeroPage extends StatelessWidget {
                       ),
                       onPressed: () => context.openVideo(video, related: related),
                       icon: const Icon(Icons.play_arrow_rounded, size: 26),
-                      label: const Text('Regarder'),
+                      label: Text(tr('Regarder')),
                     ),
                     const SizedBox(width: 12),
                     FilledButton.icon(
@@ -323,7 +324,7 @@ class _Rail extends StatelessWidget {
                 if (onMore != null)
                   TextButton(
                     onPressed: onMore,
-                    child: const Text('Tout voir', style: TextStyle(color: AppColors.accent)),
+                    child: Text(tr('Tout voir'), style: TextStyle(color: AppColors.accent)),
                   ),
               ],
             ),

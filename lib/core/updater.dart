@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../core/i18n.dart';
+
 /// The GitHub repository whose releases carry JoSport's APK.
 const githubRepo = 'JospinDev/JoSport';
 
@@ -84,7 +86,7 @@ class Updater {
       } finally {
         await sink.close();
       }
-      if (total > 0 && got < total) throw const HttpException('Téléchargement incomplet');
+      if (total > 0 && got < total) throw HttpException(tr('Téléchargement incomplet'));
     } finally {
       client.close();
     }
