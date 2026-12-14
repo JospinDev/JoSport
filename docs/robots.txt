@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jospindev.github.io/JoSport/sitemap.xml
