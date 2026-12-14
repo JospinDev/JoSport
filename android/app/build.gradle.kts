@@ -29,6 +29,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Phones only (32 and 64 bits). Every ABI folder in the APK must hold the Flutter engine:
+        // a 64-bit phone that finds lib/arm64-v8a uses it, and crashes at launch if libflutter.so isn't there.
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
 
     buildTypes {

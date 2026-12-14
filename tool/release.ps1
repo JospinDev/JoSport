@@ -22,7 +22,7 @@ $exists = $false
 try { gh release view $tag --repo $repo *> $null; $exists = ($LASTEXITCODE -eq 0) } catch { }
 if ($exists) { throw "La release $tag existe deja : augmente la version dans pubspec.yaml." }
 
-flutter build apk --release --target-platform android-arm
+flutter build apk --release --target-platform android-arm,android-arm64
 if ($LASTEXITCODE -ne 0) { throw 'Echec du build' }
 
 $apk = "build/josport-$version.apk"
