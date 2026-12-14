@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon of the notifications: a football, white on transparent as Android requires. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2A10,10 0,1 1,12 22A10,10 0,1 1,12 2ZM12,4A8,8 0,1 0,12 20A8,8 0,1 0,12 4ZM12,7.2L15.6,9.8L14.2,14H9.8L8.4,9.8ZM12,4.6V7.2M15.6,9.8L18.8,8.6M14.2,14L16.2,17.4M9.8,14L7.8,17.4M8.4,9.8L5.2,8.6" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:pathData="M12,4.6V7.2M15.6,9.8L18.8,8.6M14.2,14L16.2,17.4M9.8,14L7.8,17.4M8.4,9.8L5.2,8.6" />
+</vector>
