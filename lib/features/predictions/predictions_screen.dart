@@ -29,7 +29,7 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
     final day = dayOnly(DateTime.now()).add(Duration(days: _offset));
     final async = ref.watch(predictionsProvider(day));
     final all = async.hasValue ? async.requireValue : const <(MatchSummary, Prediction)>[];
-    final main = all.where((x) => leagueRank(x.$1.leagueId) < 999).toList();
+    final main = all.where((x) => leagueTier(x.$1.leagueId) < 2).toList();
     // Only the app's competitions by default; everything when the day has none of them.
     final shown = _all || main.isEmpty ? all : main;
 
@@ -81,7 +81,7 @@ class _PredictionsScreenState extends ConsumerState<PredictionsScreen> {
       }
       String? league;
       for (final (m, p) in shown) {
-        final name = leagueRank(m.leagueId) < 999
+        final name = leagueTier(m.leagueId) < 2
             ? (m.leagueName ?? tr('Autres compétitions'))
             : tr('Autres compétitions');
         if (name != league) {

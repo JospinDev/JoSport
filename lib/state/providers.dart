@@ -128,6 +128,8 @@ Future<List<(MatchSummary, Prediction)>> predictionsOf(List<MatchSummary> matche
             .where((x) => x.$2.basis != PredictionBasis.form)
             .toList()
           ..sort((a, b) {
+            final t = leagueTier(a.$1.leagueId).compareTo(leagueTier(b.$1.leagueId));
+            if (t != 0) return t;
             final r = leagueRank(a.$1.leagueId).compareTo(leagueRank(b.$1.leagueId));
             return r != 0 ? r : a.$1.date.compareTo(b.$1.date);
           }),

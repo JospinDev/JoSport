@@ -4,9 +4,10 @@
 #   2. Write what changed in release_notes.md (shown in the app's "Nouvelle version" sheet).
 #   3. Run from the project root:  powershell -ExecutionPolicy Bypass -File tool/release.ps1
 #
-# Needs the GitHub CLI logged in with the JospinDev account (gh auth login). The APK must always be signed with the same key
-# (today: %USERPROFILE%\.android\debug.keystore): keep a copy of that file, or updates will not install.
+# Needs the GitHub CLI logged in with the JospinDev account (gh auth login). The APK must always be signed with the same
+# release key (android/key.properties + its keystore): keep copies of both outside the PC, or updates will not install.
 $ErrorActionPreference = 'Stop'
+if (-not (Test-Path android/key.properties)) { throw 'android/key.properties manquant : publication refusee (APK signe avec la cle debug).' }
 $repo = 'JospinDev/JoSport'
 # Publish as JospinDev, whatever gh's active account is (the token is only used by this script).
 $env:GH_TOKEN = (gh auth token --user JospinDev)

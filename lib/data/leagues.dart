@@ -228,3 +228,22 @@ int leagueRank(String? espnId) {
   final l = leagueByEspnId(espnId);
   return l == null ? 999 : leagues.indexOf(l);
 }
+
+/// The biggest competitions, which coupons and picks use first: Europe's top leagues and cups, the
+/// World Cup and the Africa Cup of Nations.
+const _topSlugs = {
+  'uefa.champions', 'eng.1', 'esp.1', 'fra.1', 'ita.1', 'ger.1', 'uefa.europa', 'uefa.europa.conf', //
+  'caf.nations', 'fifa.world',
+};
+
+/// The big cups by ESPN id (not in [leagues]): FA Cup, Carabao Cup, Copa del Rey, Coppa Italia,
+/// Coupe de France, DFB-Pokal, UEFA Super Cup, Club World Cup, Intercontinental Cup, Spanish and Italian
+/// super cups, Community Shield.
+const _topCups = {'3918', '3920', '3951', '3956', '3952', '3954', '5462', '5501', '22902', '8102', '8103', '5329'};
+
+/// 0: the biggest competitions, 1: the app's other competitions, 2: the rest.
+int leagueTier(String? espnId) {
+  if (_topCups.contains(espnId)) return 0;
+  final l = leagueByEspnId(espnId);
+  return l == null ? 2 : (_topSlugs.contains(l.slug) ? 0 : 1);
+}

@@ -170,32 +170,25 @@ CouponLeg _leg(MatchSummary m, Pick p) => CouponLeg(
 
 /// The day's three coupons, from matches not started yet at [now]; each match is used once per coupon.
 /// Fewer coupons when there are not enough good picks.
-/// The app's main competitions come first; the others only fill a coupon they cannot fill alone.
+/// The biggest competitions come first (see [leagueTier]): the others only fill the places they leave.
 List<Coupon> buildCoupons(DateTime day, List<(MatchSummary, Prediction)> predictions, DateTime now) {
   final open = predictions.where((x) => x.$1.date.isAfter(now.add(const Duration(minutes: 10)))).toList();
-  final main = _buildCoupons(day, [
-    for (final x in open)
-      if (leagueRank(x.$1.leagueId) < 999) x,
-  ], now);
-  final all = _buildCoupons(day, open, now);
-  return [
-    for (final k in CouponKind.values)
-      ?(main.where((c) => c.kind == k).firstOrNull ?? all.where((c) => c.kind == k).firstOrNull),
-  ];
-}
-
-List<Coupon> _buildCoupons(DateTime day, List<(MatchSummary, Prediction)> open, DateTime now) {
   final coupons = <Coupon>[];
   Coupon make(CouponKind k, Iterable<CouponLeg> legs) =>
       Coupon(day: day, kind: k, created: now, legs: legs.toList()..sort((a, b) => a.date.compareTo(b.date)));
+  int tier((MatchSummary, Object) x) => leagueTier(x.$1.leagueId);
 
   // Sûr: the three safest picks (75 % or more each).
-  final safe = safestPicks(open).take(3).toList();
+  final safe =
+      (safestPicks(open)
+            ..sort((a, b) => tier(a) != tier(b) ? tier(a).compareTo(tier(b)) : b.$2.safest.p.compareTo(a.$2.safest.p)))
+          .take(3)
+          .toList();
   if (safe.length >= 2) coupons.add(make(CouponKind.safe, [for (final (m, p) in safe) _leg(m, p.safest)]));
 
   // Équilibré: confident main picks with real value, best chance first.
   final balanced = open.where((x) => x.$2.confidence != Confidence.low && x.$2.main.p >= 0.58).toList()
-    ..sort((a, b) => b.$2.main.p.compareTo(a.$2.main.p));
+    ..sort((a, b) => tier(a) != tier(b) ? tier(a).compareTo(tier(b)) : b.$2.main.p.compareTo(a.$2.main.p));
   final b = balanced.take(4).toList();
   if (b.length >= 3) coupons.add(make(CouponKind.balanced, [for (final (m, p) in b) _leg(m, p.main)]));
 
@@ -205,10 +198,15 @@ List<Coupon> _buildCoupons(DateTime day, List<(MatchSummary, Prediction)> open, 
     return w.p >= 0.45 && w.p <= 0.7 ? w : null;
   }
 
-  final bold = [
-    for (final (m, p) in open)
-      if (win(p) case final w?) (m, w),
-  ]..sort((x, y) => (y.$2.p * (y.$2.odds ?? 0.94 / y.$2.p)).compareTo(x.$2.p * (x.$2.odds ?? 0.94 / x.$2.p)));
+  final bold =
+      [
+        for (final (m, p) in open)
+          if (win(p) case final w?) (m, w),
+      ]..sort(
+        (x, y) => tier(x) != tier(y)
+            ? tier(x).compareTo(tier(y))
+            : (y.$2.p * (y.$2.odds ?? 0.94 / y.$2.p)).compareTo(x.$2.p * (x.$2.odds ?? 0.94 / x.$2.p)),
+      );
   final bl = bold.take(5).toList();
   if (bl.length >= 4) coupons.add(make(CouponKind.bold, [for (final (m, w) in bl) _leg(m, w)]));
   return coupons;
