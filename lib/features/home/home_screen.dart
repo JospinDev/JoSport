@@ -329,10 +329,10 @@ class _DateStrip extends StatelessWidget {
           final sel = d == selected;
           final isToday = d == today;
           final label = isToday
-              ? "AUJ."
+              ? tr('AUJ.')
               : (k - range == -1
-                    ? 'HIER'
-                    : (k - range == 1 ? 'DEM.' : _wd.format(d).toUpperCase().replaceAll('.', '')));
+                    ? tr('HIER')
+                    : (k - range == 1 ? tr('DEM.') : _wd.format(d).toUpperCase().replaceAll('.', '')));
           return GestureDetector(
             onTap: () => onSelect(d),
             child: AnimatedContainer(

@@ -594,6 +594,9 @@ const translations = <String, (String, String)>{
   "Mes coupons": ("My slips", "Mis boletos"),
   "Aujourd’hui": ("Today", "Hoy"),
   "Demain": ("Tomorrow", "Mañana"),
+  "AUJ.": ("TODAY", "HOY"),
+  "HIER": ("YEST.", "AYER"),
+  "DEM.": ("TMRW", "MAÑ."),
   "EEE d": ("EEE d", "EEE d"),
   "Probabilités calculées avec le classement, les buts marqués et encaissés, la forme et les cotes du marché. Aucun prono n’est garanti : ne mise que ce que tu peux te permettre de perdre.":
       (
